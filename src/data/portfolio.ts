@@ -1,5 +1,6 @@
 export interface ProjectItem {
   id: string;
+  number: string;
   title: string;
   subtitle: string;
   category: string;
@@ -14,12 +15,11 @@ export interface ProjectItem {
   githubUrl: string;
   accentColor: string;
   secondaryColor: string;
-  /** World coordinates (X, Z) on the 3D map */
-  position: { x: number; z: number; rotationY: number };
 }
 
 export interface SkillGroup {
   title: string;
+  titleAr: string;
   accent: string;
   items: { name: string; level: number }[];
 }
@@ -29,6 +29,8 @@ export interface ExperienceItem {
   role: string;
   company: string;
   summary: string;
+  summaryAr: string;
+  tags: string[];
 }
 
 export interface SocialLink {
@@ -39,59 +41,64 @@ export interface SocialLink {
   color: string;
 }
 
-export interface ZoneWaypoint {
-  id: string;
-  label: string;
-  kind: 'spawn' | 'project' | 'about' | 'playground' | 'contact';
-  x: number;
-  z: number;
-  /** Target rotation Y for car teleport */
-  yaw: number;
-  color: string;
-}
-
 /**
  * ============================================================================
  * CENTRAL PORTFOLIO CONFIGURATION — RAMEZ.PRO
  * Edit this file to customize your projects, bio, skills, and social links.
- * The 3D world, billboards, minimap, and modals automatically reflect changes!
  * ============================================================================
  */
 export const PORTFOLIO = {
   brand: {
     name: 'Ramez',
-    fullName: 'Ramez — Creative Full-Stack & 3D Engineer',
     domain: 'ramez.pro',
     email: 'hello@ramez.pro',
     location: 'Available Worldwide · Remote',
-    tagline: 'Building high-impact web platforms, AI tools & interactive 3D experiences.',
-    taglineAr: 'أصمم وأطوّر منصات ويب عالية الأداء، تطبيقات ذكاء اصطناعي، وتجارب تفاعلية ثلاثية الأبعاد.',
-    availability: 'Open for Senior Roles & Select Freelance Projects',
+    availability: 'Open for Senior Roles & Select Studios',
+    availabilityAr: 'متاح للمشاريع المختارة والعمل عن بُعد',
+    heroTitleTop: 'CREATIVE',
+    heroTitleBottom: 'ENGINEER',
+    tagline:
+      'Architecting ultra-fast web platforms, AI-native products, and immersive WebGL experiences where engineering meets motion craft.',
+    taglineAr:
+      'أبني منصات ويب فائقة السرعة، تطبيقات ذكاء اصطناعي، وتجارب تفاعلية ثلاثية الأبعاد تجمع بين قوة الهندسة وجمال الحركة.',
   },
 
+  marqueeItems: [
+    'THREE.JS & WEBGL',
+    'TYPESCRIPT & NEXT.JS',
+    'CUSTOM GLSL SHADERS',
+    'AI AGENT SYSTEMS',
+    'DISTRIBUTED CLOUD',
+    'INTERACTIVE MOTION',
+    'DESIGN ENGINEERING',
+  ],
+
   about: {
-    headline: 'Engineering products where performance meets craft.',
-    bio: `I'm Ramez — a Full-Stack Engineer and Creative Technologist obsessed with crafting fast, scalable web applications and memorable interactive experiences. From distributed cloud backends and real-time AI interfaces to WebGL/Three.js worlds, I bridge deep systems engineering with refined product design.`,
-    bioAr: `أنا رامز — مهندس برمجيات Full-Stack ومطوّر تجارب تفاعلية. أجمع بين هندسة الأنظمة السحابية عالية الأداء وتصميم واجهات الويب الحديثة والرسوميات ثلاثية الأبعاد لبناء منتجات رقمية استثنائية.`,
+    headline: 'Engineering digital products that feel alive.',
+    headlineAr: 'هندسة منتجات رقمية تنبض بالحياة والتفاعل.',
+    bio: `I'm Ramez — a Full-Stack Engineer and Creative Technologist obsessed with building software that feels effortless, fast, and unforgettable. From real-time distributed telemetry and AI agent canvases to GPU-accelerated 3D interfaces, I turn ambitious ideas into polished production systems.`,
+    bioAr: `أنا رامز — مهندس برمجيات Full-Stack ومطوّر تجارب تفاعلية. شغفي تحويل الأفكار الطموحة إلى منتجات رقمية حقيقية سريعة ومبهرة بصرياً، بدءاً من الأنظمة السحابية والذكاء الاصطناعي وصولاً إلى الرسوميات ثلاثية الأبعاد.`,
     stats: [
-      { label: 'Projects Shipped', value: '28+' },
-      { label: 'Years Experience', value: '6+' },
-      { label: 'Prod Uptime', value: '99.9%' },
-      { label: 'Coffee Cups', value: '∞' },
+      { label: 'Projects Shipped', labelAr: 'مشروع منجز', value: '28+' },
+      { label: 'Years Crafting', labelAr: 'سنوات خبرة', value: '6+' },
+      { label: 'Prod Uptime', labelAr: 'استقرار الأنظمة', value: '99.9%' },
+      { label: 'Lighthouse Avg', labelAr: 'متوسط الأداء', value: '99' },
     ],
     skills: [
       {
         title: 'Frontend & Creative 3D',
+        titleAr: 'الواجهات والرسوميات 3D',
         accent: '#22d3ee',
         items: [
           { name: 'TypeScript / React / Next.js', level: 96 },
-          { name: 'Three.js / WebGL / GLSL', level: 91 },
-          { name: 'Tailwind CSS / Framer Motion', level: 95 },
-          { name: 'State Architecture & Perf', level: 93 },
+          { name: 'Three.js / WebGL / GLSL Shaders', level: 92 },
+          { name: 'Tailwind CSS / Motion Craft', level: 95 },
+          { name: 'Performance & Architecture', level: 94 },
         ],
       },
       {
-        title: 'Backend & Cloud',
+        title: 'Backend & Distributed Cloud',
+        titleAr: 'الخوادم والسحابة',
         accent: '#818cf8',
         items: [
           { name: 'Node.js / Go / FastAPI', level: 92 },
@@ -101,13 +108,14 @@ export const PORTFOLIO = {
         ],
       },
       {
-        title: 'AI & Product Craft',
+        title: 'AI & Product Engineering',
+        titleAr: 'الذكاء الاصطناعي والمنتجات',
         accent: '#f97316',
         items: [
-          { name: 'LLM Agents & Streaming UI', level: 90 },
+          { name: 'LLM Agents & Streaming UI', level: 91 },
           { name: 'System Design & APIs', level: 92 },
-          { name: 'UI/UX Prototyping', level: 88 },
-          { name: 'Automated Testing & DX', level: 87 },
+          { name: 'Interactive Prototyping', level: 89 },
+          { name: 'Testing & Observability', level: 87 },
         ],
       },
     ] as SkillGroup[],
@@ -116,19 +124,31 @@ export const PORTFOLIO = {
         period: '2024 — Present',
         role: 'Lead Full-Stack & Creative Engineer',
         company: 'ramez.pro Studio',
-        summary: 'Architecting custom SaaS platforms, AI copilots, and interactive WebGL brand experiences for startups.',
+        summary:
+          'Architecting bespoke SaaS platforms, AI copilots, and interactive WebGL brand flagship sites for ambitious founders.',
+        summaryAr:
+          'تصميم وتطوير منصات SaaS متكاملة ووكلاء ذكاء اصطناعي ومواقع تفاعلية ثلاثية الأبعاد لشركات ناشئة.',
+        tags: ['Next.js', 'Three.js', 'AI Agents', 'Go'],
       },
       {
         period: '2022 — 2024',
         role: 'Senior Frontend & Platform Engineer',
         company: 'CloudScale Labs',
-        summary: 'Led the real-time analytics workspace serving 120k+ monthly developers with sub-50ms query rendering.',
+        summary:
+          'Led the real-time analytics workspace serving 120k+ monthly developers with sub-50ms query rendering and WebGL charts.',
+        summaryAr:
+          'قيادة تطوير لوحة تحليلات فورية تخدم أكثر من 120 ألف مطوّر شهرياً بزمن استجابة أقل من 50ms.',
+        tags: ['TypeScript', 'ClickHouse', 'WebGL', 'WebSockets'],
       },
       {
         period: '2020 — 2022',
         role: 'Full-Stack Software Engineer',
         company: 'NovaCommerce',
-        summary: 'Built headless checkout infrastructure, 3D product viewers, and high-throughput payment microservices.',
+        summary:
+          'Built headless checkout infrastructure, interactive 3D product viewers, and high-throughput payment microservices.',
+        summaryAr:
+          'بناء بنية متاجر إلكترونية حديثة ومعاينات منتجات ثلاثية الأبعاد وخدمات دفع عالية الاعتمادية.',
+        tags: ['React', 'Node.js', 'Stripe', 'PostgreSQL'],
       },
     ] as ExperienceItem[],
   },
@@ -136,6 +156,7 @@ export const PORTFOLIO = {
   projects: [
     {
       id: 'nebula-analytics',
+      number: '01',
       title: 'Nebula Analytics',
       subtitle: 'Real-Time Telemetry & AI Anomaly Engine',
       category: 'SaaS / Data Platform',
@@ -157,13 +178,41 @@ export const PORTFOLIO = {
         { label: 'Active Teams', value: '1,400+' },
       ],
       liveUrl: 'https://ramez.pro/#nebula',
-      githubUrl: 'https://github.com/ramez',
+      githubUrl: 'https://github.com/ramezatatra9',
       accentColor: '#22d3ee',
-      secondaryColor: '#0284c7',
-      position: { x: -22, z: -22, rotationY: Math.PI * 0.16 },
+      secondaryColor: '#0ea5e9',
+    },
+    {
+      id: 'synthetix-studio',
+      number: '02',
+      title: 'Synthetix AI Studio',
+      subtitle: 'Visual Multi-Agent Workflow Canvas',
+      category: 'AI / Creative Tooling',
+      year: '2026',
+      role: 'Founder & Architect',
+      description:
+        'Node-based visual orchestration studio for chaining LLM reasoning, vision models, code execution, and webhook automations in a collaborative infinite canvas.',
+      descriptionAr:
+        'استوديو مرئي لبناء وربط وكلاء الذكاء الاصطناعي وسلاسل الأتمتة داخل مساحة عمل لا نهائية.',
+      highlights: [
+        'Infinite 60fps node graph with live token streaming inside each node',
+        'Versioned prompt evaluations, cost telemetry, and one-click API deploy',
+        'Built-in memory connectors, RAG indexing, and custom tool SDK',
+      ],
+      techStack: ['TypeScript', 'Python', 'FastAPI', 'React Flow', 'Redis', 'WebGPU'],
+      metrics: [
+        { label: 'Workflows Run', value: '620k+' },
+        { label: 'Canvas FPS', value: '60fps' },
+        { label: 'API Latency', value: '45ms' },
+      ],
+      liveUrl: 'https://ramez.pro/#synthetix',
+      githubUrl: 'https://github.com/ramezatatra9',
+      accentColor: '#f43f5e',
+      secondaryColor: '#a855f7',
     },
     {
       id: 'pulse-commerce',
+      number: '03',
       title: 'Pulse 3D Commerce',
       subtitle: 'Headless Storefront with Interactive 3D Configurator',
       category: 'E-Commerce / WebGL',
@@ -185,13 +234,13 @@ export const PORTFOLIO = {
         { label: 'Avg Load', value: '0.8s' },
       ],
       liveUrl: 'https://ramez.pro/#pulse',
-      githubUrl: 'https://github.com/ramez',
+      githubUrl: 'https://github.com/ramezatatra9',
       accentColor: '#f97316',
-      secondaryColor: '#ec4899',
-      position: { x: 22, z: -22, rotationY: -Math.PI * 0.16 },
+      secondaryColor: '#fbbf24',
     },
     {
       id: 'vortex-ide',
+      number: '04',
       title: 'Vortex Cloud IDE',
       subtitle: 'Multiplayer Browser Code Workspace',
       category: 'Developer Tools',
@@ -210,19 +259,19 @@ export const PORTFOLIO = {
       metrics: [
         { label: 'Boot Time', value: '1.2s' },
         { label: 'Sync Latency', value: '18ms' },
-        { label: 'Stars', value: '4.8k' },
+        { label: 'GitHub Stars', value: '4.8k' },
       ],
       liveUrl: 'https://ramez.pro/#vortex',
-      githubUrl: 'https://github.com/ramez',
+      githubUrl: 'https://github.com/ramezatatra9',
       accentColor: '#818cf8',
       secondaryColor: '#6366f1',
-      position: { x: -25, z: -47, rotationY: Math.PI * 0.2 },
     },
     {
       id: 'aether-fintech',
+      number: '05',
       title: 'Aether Treasury',
       subtitle: 'Smart Multi-Currency Finance & Cashflow OS',
-      category: 'FinTech / Mobile & Web',
+      category: 'FinTech / Platform',
       year: '2024',
       role: 'Lead Product Engineer',
       description:
@@ -236,43 +285,14 @@ export const PORTFOLIO = {
       ],
       techStack: ['React', 'Go', 'GraphQL', 'PostgreSQL', 'Tailwind', 'Docker'],
       metrics: [
-        { label: 'Volume Processed', value: '$18M+' },
+        { label: 'Processed', value: '$18M+' },
         { label: 'Currencies', value: '24' },
         { label: 'Audit Score', value: '100%' },
       ],
       liveUrl: 'https://ramez.pro/#aether',
-      githubUrl: 'https://github.com/ramez',
+      githubUrl: 'https://github.com/ramezatatra9',
       accentColor: '#10b981',
       secondaryColor: '#14b8a6',
-      position: { x: 25, z: -47, rotationY: -Math.PI * 0.2 },
-    },
-    {
-      id: 'synthetix-studio',
-      title: 'Synthetix AI Studio',
-      subtitle: 'Visual Multi-Agent Workflow Canvas',
-      category: 'AI / Creative Tooling',
-      year: '2026',
-      role: 'Founder & Architect',
-      description:
-        'Node-based visual orchestration studio for chaining LLM reasoning, vision models, code execution, and webhook automations in a collaborative infinite canvas.',
-      descriptionAr:
-        'استوديو مرئي لبناء وربط وكلاء الذكاء الاصطناعي وسلاسل الأتمتة داخل مساحة عمل لا نهائية.',
-      highlights: [
-        'Infinite 60fps node graph with live token streaming inside each node',
-        'Versioned prompt evaluations, cost telemetry, and one-click API deploy',
-        'Built-in memory connectors, RAG indexing, and custom tool SDK',
-      ],
-      techStack: ['TypeScript', 'Python', 'FastAPI', 'React Flow', 'Redis', 'WebGPU'],
-      metrics: [
-        { label: 'Workflows Run', value: '620k+' },
-        { label: 'Node FPS', value: '60fps' },
-        { label: 'API Latency', value: '45ms' },
-      ],
-      liveUrl: 'https://ramez.pro/#synthetix',
-      githubUrl: 'https://github.com/ramez',
-      accentColor: '#f43f5e',
-      secondaryColor: '#a855f7',
-      position: { x: 0, z: -65, rotationY: 0 },
     },
   ] as ProjectItem[],
 
@@ -280,8 +300,8 @@ export const PORTFOLIO = {
     {
       id: 'github',
       label: 'GitHub',
-      handle: '@ramez',
-      url: 'https://github.com',
+      handle: '@ramezatatra9',
+      url: 'https://github.com/ramezatatra9',
       color: '#e2e8f0',
     },
     {
@@ -306,28 +326,4 @@ export const PORTFOLIO = {
       color: '#f97316',
     },
   ] as SocialLink[],
-
-  zones: {
-    spawn: { x: 0, z: 8, yaw: 0 },
-    about: { x: -35, z: 4, yaw: Math.PI / 2 },
-    playground: { x: 35, z: 6, yaw: -Math.PI / 2 },
-    contact: { x: 0, z: 32, yaw: Math.PI },
-  },
 };
-
-export const WAYPOINTS: ZoneWaypoint[] = [
-  { id: 'spawn', label: 'Plaza', kind: 'spawn', x: 0, z: 10, yaw: 0, color: '#38bdf8' },
-  { id: 'about', label: 'About & Skills', kind: 'about', x: -29, z: 4, yaw: Math.PI * 0.5, color: '#a855f7' },
-  { id: 'playground', label: 'Stunt & Games', kind: 'playground', x: 26, z: 18, yaw: -Math.PI * 0.4, color: '#facc15' },
-  { id: 'contact', label: 'Contact', kind: 'contact', x: 0, z: 26, yaw: Math.PI, color: '#f97316' },
-  ...PORTFOLIO.projects.map((p) => ({
-    id: p.id,
-    label: p.title,
-    kind: 'project' as const,
-    // Park slightly in front of each project pad along its facing direction
-    x: p.position.x + Math.sin(p.position.rotationY) * 6.5,
-    z: p.position.z + Math.cos(p.position.rotationY) * 6.5,
-    yaw: p.position.rotationY + Math.PI,
-    color: p.accentColor,
-  })),
-];

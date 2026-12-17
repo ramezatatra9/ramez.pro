@@ -1,19 +1,16 @@
-# ramez.pro — Interactive 3D Portfolio World
+# ramez.pro — Scroll-Driven Interactive 3D Portfolio
 
-An interactive 3D driving portfolio built with **Three.js**, **cannon-es**, **React**, **TypeScript**, and **Tailwind CSS** — featuring a Twilight Neo-Diorama world where visitors drive a cyber-rally car to explore projects, skills, interactive mini-games, and contact channels.
+A modern, scroll-driven 3D portfolio built with **Three.js (Custom GLSL Shaders)**, **Lenis Smooth Scroll**, **React**, **TypeScript**, and **Tailwind CSS**.
 
-## Features
-- **Real 3D Vehicle Physics (`cannon-es`):** 4-wheel raycast suspension, AWD drive, turbo boost, brake lights, neon exhaust trail particles, and flip recovery (`R`).
-- **Interactive Portfolio Zones:**
-  - **Central Plaza:** Pushable 3D voxel letters (`R A M E Z`) with full rigid-body collisions.
-  - **Projects Boulevard:** 5 interactive project billboards with custom procedural UI mockups, glowing drive-on trigger pads, and full case-study modals.
-  - **About & Skills Zone:** Interactive hologram crystal, CV/experience timeline, and knockable skill cubes.
-  - **Stunt & Games Zone:** Turbo boost pad, stunt jump ramp, 10-pin bowling alley, and soccer pitch with goal detection.
-  - **Contact Portal:** Glowing portal arch, direct social monoliths, and contact modal (`hello@ramez.pro`).
-- **UX & Accessibility:** Interactive radar minimap with click-to-teleport, camera toggle (`Isometric` / `Chase`), procedural Web Audio synthesizer with mute button, mobile touch joystick, and **Quick Classic View** for instant browsing.
+## Highlights
+- **Custom GLSL Liquid Energy Core:** A morphing 3D iridescent sculpture that breathes, reacts to cursor movement, and evolves as you scroll down the page.
+- **4,200 Interactive GPU Particles:** Reactive starfield with cursor swirl and scroll-velocity warp streaks.
+- **Dynamic Palette Shifting:** Hovering over any project card smoothly shifts the entire 3D WebGL core and particle field to match that project's signature accent colors.
+- **3D Perspective Tilt & Spotlight Cards:** Every card tracks your pointer with realistic 3D tilt and radial spotlight glow.
+- **Magnetic Custom Cursor & Bilingual Support (`EN` / `AR`):** Instant language switcher, kinetic typography marquee, vertical scroll progress rail, and optional procedural Web Audio soundscape.
 
 ## Customization
-Edit [`src/data/portfolio.ts`](src/data/portfolio.ts) to update your name, bio, projects, links, and social handles.
+Edit [`src/data/portfolio.ts`](src/data/portfolio.ts) to update your bio, projects, experience timeline, and social links.
 
 ## Development
 ```bash
@@ -23,7 +20,6 @@ npm run build
 ```
 
 ## Deploy to Vercel & Custom Domain (`ramez.pro`)
-1. Push this repository to GitHub.
-2. Import the repository in [Vercel](https://vercel.com/new) (Framework Preset: **Vite**).
-3. In Vercel Project Settings → **Domains**, add `ramez.pro` and `www.ramez.pro`.
-4. Point your domain DNS records as instructed by Vercel (`A` record `@` -> `76.76.21.21` and `CNAME` `www` -> `cname.vercel-dns.com`).
+1. Import `ramezatatra9/ramez.pro` in [Vercel](https://vercel.com/new) (Framework Preset: **Vite**).
+2. Add `ramez.pro` and `www.ramez.pro` under **Project Settings → Domains**.
+3. Update your domain's DNS records as instructed by Vercel.
