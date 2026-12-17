@@ -38,6 +38,7 @@ export class ScrollWorld {
 
   private targetColorA = new THREE.Color('#22d3ee');
   private targetColorB = new THREE.Color('#818cf8');
+  private targetFogColor = new THREE.Color('#060916');
   private mouseTarget = new THREE.Vector2(0, 0);
   private mouseCurrent = new THREE.Vector2(0, 0);
 
@@ -214,6 +215,10 @@ export class ScrollWorld {
     this.targetColorB.set(secondaryHex);
   }
 
+  public setFogColor(hex: string): void {
+    this.targetFogColor.set(hex);
+  }
+
   private handlePointerMove = (e: PointerEvent): void => {
     const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
     const ny = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
@@ -247,6 +252,9 @@ export class ScrollWorld {
     this.coreUniforms.uColorA.value.lerp(this.targetColorA, 1 - Math.exp(-4 * dt));
     this.coreUniforms.uColorB.value.lerp(this.targetColorB, 1 - Math.exp(-4 * dt));
     this.particleUniforms.uColor.value.lerp(this.targetColorA, 1 - Math.exp(-4 * dt));
+    if (this.scene.fog instanceof THREE.FogExp2) {
+      this.scene.fog.color.lerp(this.targetFogColor, 1 - Math.exp(-4 * dt));
+    }
     (this.innerWireMesh.material as THREE.MeshBasicMaterial).color.copy(
       this.coreUniforms.uColorA.value,
     );

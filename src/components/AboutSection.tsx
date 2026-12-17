@@ -1,5 +1,6 @@
 import { PORTFOLIO } from '../data/portfolio';
 import { useReveal } from '../hooks/useReveal';
+import { AnimatedCounter } from './AnimatedCounter';
 import { TiltCard } from './TiltCard';
 
 interface AboutSectionProps {
@@ -62,7 +63,7 @@ export function AboutSection({ lang }: AboutSectionProps) {
           {PORTFOLIO.about.stats.map((stat) => (
             <TiltCard key={stat.label} accentColor="#a855f7" className="p-5 text-center">
               <div className="font-display text-3xl font-extrabold text-white sm:text-4xl">
-                {stat.value}
+                <AnimatedCounter value={stat.value} active={visible} />
               </div>
               <div
                 className={`mt-1.5 text-xs text-slate-400 ${lang === 'ar' ? 'font-arabic' : ''}`}

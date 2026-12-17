@@ -1,5 +1,20 @@
+import { useEffect, useState } from 'react';
 import { ArrowDownRight, Sparkles } from 'lucide-react';
 import { PORTFOLIO } from '../data/portfolio';
+
+const ROLES_EN = [
+  'Full-Stack Architecture',
+  'Interactive WebGL & Shaders',
+  'AI Agent Workflows',
+  'High-Craft Design Systems',
+];
+
+const ROLES_AR = [
+  'هندسة الأنظمة المتكاملة',
+  'الرسوميات التفاعلية 3D',
+  'أنظمة ووكلاء الذكاء الاصطناعي',
+  'تصميم واجهات عالية الأداء',
+];
 
 interface HeroSectionProps {
   lang: 'en' | 'ar';
@@ -8,10 +23,21 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ lang, scrollProgress, onNavigate }: HeroSectionProps) {
+  const [roleIdx, setRoleIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setRoleIdx((i) => (i + 1) % ROLES_EN.length);
+    }, 2800);
+    return () => clearInterval(timer);
+  }, []);
+
   // Gentle cinema parallax & fade as user begins scrolling
   const fadeProgress = Math.min(1, scrollProgress * 4.2);
   const heroOpacity = Math.max(0.15, 1 - fadeProgress * 0.85);
   const heroShiftY = fadeProgress * -34;
+
+  const activeRole = lang === 'ar' ? ROLES_AR[roleIdx] : ROLES_EN[roleIdx];
 
   return (
     <section
@@ -26,11 +52,20 @@ export function HeroSection({ lang, scrollProgress, onNavigate }: HeroSectionPro
         }}
       >
         <div className="max-w-3xl">
-          {/* Status badge */}
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-400/10 px-4 py-1.5 backdrop-blur-md">
+          {/* Status badge with rotating specialty */}
+          <div className="mb-6 inline-flex flex-wrap items-center gap-2.5 rounded-full border border-cyan-300/25 bg-cyan-400/10 px-4 py-1.5 backdrop-blur-md">
             <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
             <span className="font-mono-tech text-xs font-medium tracking-wider text-cyan-200/90 uppercase">
-              {PORTFOLIO.brand.domain} · Interactive 3D Experience
+              {PORTFOLIO.brand.domain}
+            </span>
+            <span className="text-slate-500">·</span>
+            <span
+              key={activeRole}
+              className={`text-xs font-medium text-indigo-200 transition-opacity duration-500 ${
+                lang === 'ar' ? 'font-arabic' : 'font-mono-tech'
+              }`}
+            >
+              {activeRole}
             </span>
           </div>
 

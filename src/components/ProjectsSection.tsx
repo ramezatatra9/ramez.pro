@@ -1,6 +1,7 @@
 import { ArrowUpRight, Layers } from 'lucide-react';
 import { PORTFOLIO, type ProjectItem } from '../data/portfolio';
 import { useReveal } from '../hooks/useReveal';
+import { ProjectVisualPreview } from './ProjectVisualPreview';
 import { TiltCard } from './TiltCard';
 
 interface ProjectsSectionProps {
@@ -69,6 +70,7 @@ export function ProjectsSection({
                   }`}
                 >
                   <div className={isHeroSpan ? 'md:max-w-xl' : ''}>
+                    <ProjectVisualPreview project={project} />
                     {/* Top Row */}
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
