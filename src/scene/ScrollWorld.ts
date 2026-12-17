@@ -45,6 +45,7 @@ export class ScrollWorld {
   private scrollProgress = 0; // 0..1
   private smoothScroll = 0;
   private scrollVelocity = 0;
+  private pulseEnergy = 0;
 
   private clock = new THREE.Clock();
   private rafId = 0;
@@ -219,6 +220,10 @@ export class ScrollWorld {
     this.targetFogColor.set(hex);
   }
 
+  public triggerPulse(): void {
+    this.pulseEnergy = 1.0;
+  }
+
   private handlePointerMove = (e: PointerEvent): void => {
     const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
     const ny = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
@@ -260,10 +265,13 @@ export class ScrollWorld {
     );
 
     // Update shader uniforms
+    this.pulseEnergy = Math.max(0, this.pulseEnergy - dt * 2.2);
+    const totalEnergy = this.scrollVelocity + this.pulseEnergy * 6.5;
+
     this.coreUniforms.uTime.value = t;
     this.coreUniforms.uScroll.value = this.smoothScroll;
     this.coreUniforms.uVelocity.value +=
-      (this.scrollVelocity - this.coreUniforms.uVelocity.value) * (1 - Math.exp(-10 * dt));
+      (totalEnergy - this.coreUniforms.uVelocity.value) * (1 - Math.exp(-10 * dt));
     this.coreUniforms.uMouse.value.copy(this.mouseCurrent);
 
     this.particleUniforms.uTime.value = t;

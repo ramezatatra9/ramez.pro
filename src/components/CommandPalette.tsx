@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Compass,
   Copy,
+  FileText,
   Globe,
   Layers,
   Palette,
@@ -18,6 +19,7 @@ interface CommandPaletteProps {
   onClose: () => void;
   onNavigate: (sectionId: string) => void;
   onSelectProject: (project: ProjectItem) => void;
+  onOpenResume: () => void;
   onCycleTheme: () => void;
   onToggleLang: () => void;
   onToggleSound: () => void;
@@ -29,7 +31,7 @@ interface CommandItem {
   group: string;
   label: string;
   hint: string;
-  icon: 'nav' | 'project' | 'theme' | 'lang' | 'sound' | 'copy';
+  icon: 'nav' | 'project' | 'resume' | 'theme' | 'lang' | 'sound' | 'copy';
   run: () => void;
 }
 
@@ -38,6 +40,7 @@ export function CommandPalette({
   onClose,
   onNavigate,
   onSelectProject,
+  onOpenResume,
   onCycleTheme,
   onToggleLang,
   onToggleSound,
@@ -100,6 +103,14 @@ export function CommandPalette({
         run: () => onSelectProject(p),
       })),
       {
+        id: 'act-resume',
+        group: 'Actions',
+        label: 'Open Interactive Resume / CV (Print PDF)',
+        hint: 'CV',
+        icon: 'resume',
+        run: onOpenResume,
+      },
+      {
         id: 'act-theme',
         group: 'Actions',
         label: 'Switch Visual Theme (Midnight / Obsidian / Nebula)',
@@ -135,6 +146,7 @@ export function CommandPalette({
     [
       onNavigate,
       onSelectProject,
+      onOpenResume,
       onCycleTheme,
       onToggleLang,
       onToggleSound,
@@ -161,6 +173,8 @@ export function CommandPalette({
         return <Compass className="h-4 w-4 text-cyan-400" />;
       case 'project':
         return <Layers className="h-4 w-4 text-indigo-400" />;
+      case 'resume':
+        return <FileText className="h-4 w-4 text-purple-300" />;
       case 'theme':
         return <Palette className="h-4 w-4 text-amber-400" />;
       case 'lang':

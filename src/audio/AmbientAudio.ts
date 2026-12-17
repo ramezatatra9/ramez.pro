@@ -1,27 +1,48 @@
 /**
- * Lush, soothing generative ambient music engine using Web Audio API.
- * Plays a slow, warm Cmaj9 -> Am9 -> Fmaj9 -> G6 chord progression through
- * low-passed sine pads + stereo echo delay + gentle pentatonic bell droplets.
+ * Warm Felt-Piano & Lush Hall Reverb Generative Music Engine.
+ * Zero harsh continuous buzzing oscillators: instead, each note is softly
+ * plucked with a felt-hammer lowpass envelope and routed through a stereo
+ * algorithmic hall reverb (ConvolverNode) playing a calm lo-fi progression.
  */
 
-const CHORDS: number[][] = [
-  [130.81, 196.0, 246.94, 293.66], // Cmaj9 (C3, G3, B3, D4)
-  [110.0, 164.81, 246.94, 261.63], // Am9 (A2, E3, B3, C4)
-  [87.31, 130.81, 220.0, 261.63],  // Fmaj7/9 (F2, C3, A3, C4)
-  [98.0, 146.83, 220.0, 246.94],   // G6 (G2, D3, A3, B3)
-];
+interface MelodyBar {
+  bass: number;
+  chord: number[];
+  melody: (number | null)[]; // 4 eighth-note steps per bar
+}
 
-const PENTATONIC_BELLS = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+// Soothing Fmaj7 -> G6 -> Em7 -> Am9 chill ambient progression (68 BPM)
+const PROGRESSION: MelodyBar[] = [
+  {
+    bass: 174.61, // F3
+    chord: [220.0, 261.63, 329.63], // A3, C4, E4
+    melody: [523.25, null, 659.25, 587.33], // C5, -, E5, D5
+  },
+  {
+    bass: 196.0, // G3
+    chord: [246.94, 293.66, 329.63], // B3, D4, E4
+    melody: [493.88, null, 587.33, null], // B4, -, D5, -
+  },
+  {
+    bass: 164.81, // E3
+    chord: [196.0, 246.94, 293.66], // G3, B3, D4
+    melody: [440.0, 493.88, 523.25, null], // A4, B4, C5, -
+  },
+  {
+    bass: 220.0, // A3
+    chord: [261.63, 329.63, 392.0], // C4, E4, G4
+    melody: [659.25, null, 587.33, 523.25], // E5, -, D5, C5
+  },
+];
 
 export class AmbientAudio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
-  private padFilter: BiquadFilterNode | null = null;
-  private delaySend: GainNode | null = null;
-  private voices: { osc: OscillatorNode; subOsc: OscillatorNode; gain: GainNode }[] = [];
-  private chordIndex = 0;
-  private chordTimer: number | null = null;
-  private bellTimer: number | null = null;
+  private dryGain: GainNode | null = null;
+  private reverbGain: GainNode | null = null;
+  private masterFilter: BiquadFilterNode | null = null;
+  private timer: number | null = null;
+  private stepIndex = 0;
   private enabled = false;
 
   public isEnabled(): boolean {
@@ -52,156 +73,173 @@ export class AmbientAudio {
     }
 
     if (this.master && this.ctx) {
-      this.master.gain.setTargetAtTime(0.42, this.ctx.currentTime, 0.8);
+      this.master.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.master.gain.setTargetAtTime(0.65, this.ctx.currentTime, 0.4);
     }
 
     this.enabled = true;
-    this.startTimers();
-    this.playBellNote(659.25, 0.05);
+    this.startSequencer();
   }
 
   private setupGraph(AudioCtx: typeof AudioContext): void {
     this.ctx = new AudioCtx();
+
     this.master = this.ctx.createGain();
     this.master.gain.value = 0;
+
+    // Gentle warmth filter cutting any clinical digital brightness above 2.4kHz
+    this.masterFilter = this.ctx.createBiquadFilter();
+    this.masterFilter.type = 'lowpass';
+    this.masterFilter.frequency.value = 2200;
+    this.masterFilter.Q.value = 0.5;
+
+    this.masterFilter.connect(this.master);
     this.master.connect(this.ctx.destination);
 
-    // Warm, velvety lowpass filter for the pad
-    this.padFilter = this.ctx.createBiquadFilter();
-    this.padFilter.type = 'lowpass';
-    this.padFilter.frequency.value = 420;
-    this.padFilter.Q.value = 0.7;
+    this.dryGain = this.ctx.createGain();
+    this.dryGain.gain.value = 0.55;
+    this.dryGain.connect(this.masterFilter);
 
-    // Gentle stereo-like echo feedback loop for spatial warmth
-    const delay = this.ctx.createDelay(1.0);
-    delay.delayTime.value = 0.42;
-    const feedback = this.ctx.createGain();
-    feedback.gain.value = 0.36;
-    const delayFilter = this.ctx.createBiquadFilter();
-    delayFilter.type = 'lowpass';
-    delayFilter.frequency.value = 1100;
+    // Algorithmic 2.8-second lush stereo hall reverb
+    const convolver = this.ctx.createConvolver();
+    convolver.buffer = this.createReverbImpulse(2.8, 2.4);
 
-    this.delaySend = this.ctx.createGain();
-    this.delaySend.gain.value = 0.32;
+    this.reverbGain = this.ctx.createGain();
+    this.reverbGain.gain.value = 0.5;
+    convolver.connect(this.reverbGain);
+    this.reverbGain.connect(this.masterFilter);
 
-    delay.connect(delayFilter);
-    delayFilter.connect(feedback);
-    feedback.connect(delay);
-    delayFilter.connect(this.master);
-    this.delaySend.connect(delay);
-
-    this.padFilter.connect(this.master);
-    this.padFilter.connect(this.delaySend);
-
-    // 4-voice warm detuned sine pad
-    const initialChord = CHORDS[0];
-    initialChord.forEach((freq, idx) => {
-      if (!this.ctx || !this.padFilter) return;
-      const osc = this.ctx.createOscillator();
-      const subOsc = this.ctx.createOscillator();
-      const voiceGain = this.ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      osc.detune.value = (idx - 1.5) * 4;
-
-      subOsc.type = 'sine';
-      subOsc.frequency.value = freq * 1.003; // gentle chorus warmth
-
-      voiceGain.gain.value = idx === 0 ? 0.085 : 0.055;
-
-      osc.connect(voiceGain);
-      subOsc.connect(voiceGain);
-      voiceGain.connect(this.padFilter);
-
-      osc.start();
-      subOsc.start();
-      this.voices.push({ osc, subOsc, gain: voiceGain });
-    });
+    // Connect dry bus -> convolver too for natural room bloom
+    const reverbSend = this.ctx.createGain();
+    reverbSend.gain.value = 0.68;
+    this.dryGain.connect(reverbSend);
+    reverbSend.connect(convolver);
   }
 
-  private startTimers(): void {
-    this.stopTimers();
+  private createReverbImpulse(durationSec: number, decay: number): AudioBuffer {
+    const ctx = this.ctx!;
+    const rate = ctx.sampleRate;
+    const length = Math.floor(rate * durationSec);
+    const impulse = ctx.createBuffer(2, length, rate);
 
-    // Rotate warm chords every 6.5 seconds with slow portamento glide
-    this.chordTimer = window.setInterval(() => {
-      if (!this.enabled || !this.ctx) return;
-      this.chordIndex = (this.chordIndex + 1) % CHORDS.length;
-      const nextChord = CHORDS[this.chordIndex];
-      const now = this.ctx.currentTime;
-      this.voices.forEach((v, i) => {
-        const target = nextChord[i] ?? nextChord[0];
-        v.osc.frequency.setTargetAtTime(target, now, 1.4);
-        v.subOsc.frequency.setTargetAtTime(target * 1.003, now, 1.4);
-      });
-    }, 6500);
-
-    // Soft generative pentatonic harp/bell droplets every ~2.4s
-    this.bellTimer = window.setInterval(() => {
-      if (!this.enabled || Math.random() < 0.25) return;
-      const note = PENTATONIC_BELLS[Math.floor(Math.random() * PENTATONIC_BELLS.length)];
-      this.playBellNote(note, 0.032);
-    }, 2400);
-  }
-
-  private stopTimers(): void {
-    if (this.chordTimer !== null) {
-      clearInterval(this.chordTimer);
-      this.chordTimer = null;
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      let lastOut = 0;
+      for (let i = 0; i < length; i++) {
+        // Soft damped pink-ish noise tail (much warmer than white noise)
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + 0.06 * white) / 1.06;
+        const env = Math.pow(1 - i / length, decay);
+        data[i] = lastOut * env * 1.8;
+      }
     }
-    if (this.bellTimer !== null) {
-      clearInterval(this.bellTimer);
-      this.bellTimer = null;
+    return impulse;
+  }
+
+  private playFeltNote(freq: number, volume: number, durationSec: number, delaySec = 0): void {
+    if (!this.ctx || !this.dryGain) return;
+
+    const start = this.ctx.currentTime + delaySec;
+
+    // Fundamental + soft octave overtone (classic warm felt-piano character)
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    osc1.type = 'triangle';
+    osc2.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, start);
+    osc2.frequency.setValueAtTime(freq * 2, start);
+
+    const overtoneGain = this.ctx.createGain();
+    overtoneGain.gain.setValueAtTime(0.14, start);
+
+    // Per-note hammer filter: opens softly on attack then closes warmly
+    const noteFilter = this.ctx.createBiquadFilter();
+    noteFilter.type = 'lowpass';
+    noteFilter.frequency.setValueAtTime(Math.min(1800, freq * 4.2), start);
+    noteFilter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.4), start + durationSec * 0.85);
+
+    const env = this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(volume, start + 0.035);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
+
+    osc1.connect(noteFilter);
+    osc2.connect(overtoneGain);
+    overtoneGain.connect(noteFilter);
+    noteFilter.connect(env);
+    env.connect(this.dryGain);
+
+    osc1.start(start);
+    osc2.start(start);
+    osc1.stop(start + durationSec + 0.05);
+    osc2.stop(start + durationSec + 0.05);
+  }
+
+  private startSequencer(): void {
+    this.stopSequencer();
+    this.playStep();
+    // 68 BPM -> quarter note ~880ms
+    this.timer = window.setInterval(() => {
+      this.playStep();
+    }, 880);
+  }
+
+  private playStep(): void {
+    if (!this.enabled || !this.ctx) return;
+
+    const barIndex = Math.floor(this.stepIndex / 4) % PROGRESSION.length;
+    const beatInBar = this.stepIndex % 4;
+    const bar = PROGRESSION[barIndex];
+
+    // On beat 0 of every bar: play warm bass + gently rolled felt-piano chord
+    if (beatInBar === 0) {
+      this.playFeltNote(bar.bass, 0.11, 3.2, 0);
+      bar.chord.forEach((n, idx) => {
+        // Humanized strum / roll (~45ms per voice)
+        this.playFeltNote(n, 0.055, 2.9, 0.04 + idx * 0.055);
+      });
+    }
+
+    // Gentle melodic note on selected steps
+    const melodyFreq = bar.melody[beatInBar];
+    if (melodyFreq) {
+      const humanDelay = Math.random() * 0.02;
+      this.playFeltNote(melodyFreq, 0.052, 2.2, humanDelay);
+    }
+
+    this.stepIndex = (this.stepIndex + 1) % (PROGRESSION.length * 4);
+  }
+
+  private stopSequencer(): void {
+    if (this.timer !== null) {
+      clearInterval(this.timer);
+      this.timer = null;
     }
   }
 
   public disable(): void {
     this.enabled = false;
-    this.stopTimers();
+    this.stopSequencer();
     if (this.master && this.ctx) {
       this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.35);
     }
   }
 
   public updateScroll(scrollProgress: number, velocity: number): void {
-    if (!this.enabled || !this.ctx || !this.padFilter) return;
-    const targetFreq = 360 + scrollProgress * 280 + Math.min(320, Math.abs(velocity) * 14);
-    this.padFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.18);
+    if (!this.enabled || !this.ctx || !this.masterFilter) return;
+    const target = 1800 + scrollProgress * 600 + Math.min(500, Math.abs(velocity) * 15);
+    this.masterFilter.frequency.setTargetAtTime(target, this.ctx.currentTime, 0.2);
   }
 
-  public playBellNote(freq = 659.25, peakGain = 0.045): void {
-    if (!this.enabled || !this.ctx || !this.master || !this.delaySend) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-
-    // Smooth harp-like envelope
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(peakGain, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
-
-    osc.connect(gain);
-    gain.connect(this.master);
-    gain.connect(this.delaySend);
-
-    osc.start(now);
-    osc.stop(now + 1.5);
-  }
-
-  public playChime(freq = 587.33): void {
-    this.playBellNote(freq, 0.04);
+  public playChime(freq = 523.25): void {
+    if (!this.enabled || !this.ctx) return;
+    // Ultra-delicate felt tap when interacting
+    this.playFeltNote(freq, 0.025, 0.85, 0);
   }
 
   public dispose(): void {
-    this.stopTimers();
+    this.stopSequencer();
     try {
-      this.voices.forEach((v) => {
-        v.osc.stop();
-        v.subOsc.stop();
-      });
       void this.ctx?.close();
     } catch {
       // Ignore audio cleanup issues

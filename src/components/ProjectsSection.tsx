@@ -1,8 +1,18 @@
+import { useMemo, useState } from 'react';
 import { ArrowUpRight, Layers } from 'lucide-react';
 import { PORTFOLIO, type ProjectItem } from '../data/portfolio';
 import { useReveal } from '../hooks/useReveal';
 import { ProjectVisualPreview } from './ProjectVisualPreview';
 import { TiltCard } from './TiltCard';
+
+type FilterKey = 'all' | 'ai' | '3d' | 'systems';
+
+const FILTERS: { key: FilterKey; en: string; ar: string }[] = [
+  { key: 'all', en: 'All Projects', ar: 'الكل' },
+  { key: 'ai', en: 'AI & Data', ar: 'ذكاء وبيانات' },
+  { key: '3d', en: '3D & WebGL', ar: 'رسوميات 3D' },
+  { key: 'systems', en: 'Systems & FinTech', ar: 'أنظمة وتقنية مالية' },
+];
 
 interface ProjectsSectionProps {
   lang: 'en' | 'ar';
@@ -16,6 +26,22 @@ export function ProjectsSection({
   onHoverProject,
 }: ProjectsSectionProps) {
   const { ref, visible } = useReveal(0.08);
+  const [filter, setFilter] = useState<FilterKey>('all');
+
+  const filteredProjects = useMemo(() => {
+    if (filter === 'all') return PORTFOLIO.projects;
+    if (filter === 'ai') {
+      return PORTFOLIO.projects.filter(
+        (p) => p.category.includes('AI') || p.category.includes('Data'),
+      );
+    }
+    if (filter === '3d') {
+      return PORTFOLIO.projects.filter((p) => p.category.includes('WebGL'));
+    }
+    return PORTFOLIO.projects.filter(
+      (p) => p.category.includes('Developer') || p.category.includes('FinTech'),
+    );
+  }, [filter]);
 
   return (
     <section id="projects" className="relative py-24 sm:py-32">
@@ -25,7 +51,7 @@ export function ProjectsSection({
           visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
       >
-        <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
           <div>
             <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-cyan-300 uppercase">
               02 / SELECTED WORK
@@ -48,10 +74,33 @@ export function ProjectsSection({
           </div>
         </div>
 
+        {/* Category Filter Tabs */}
+        <div className="mb-8 flex flex-wrap items-center gap-2">
+          {FILTERS.map((f) => {
+            const active = filter === f.key;
+            return (
+              <button
+                key={f.key}
+                onClick={() => setFilter(f.key)}
+                data-cursor="Filter"
+                className={`cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
+                  lang === 'ar' ? 'font-arabic' : ''
+                } ${
+                  active
+                    ? 'bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20'
+                    : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:text-white'
+                }`}
+              >
+                {lang === 'ar' ? f.ar : f.en}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Interactive Projects Grid */}
         <div className="grid gap-6 md:grid-cols-2">
-          {PORTFOLIO.projects.map((project, idx) => {
-            const isHeroSpan = idx === 0;
+          {filteredProjects.map((project, idx) => {
+            const isHeroSpan = idx === 0 && filteredProjects.length % 2 === 1;
             return (
               <TiltCard
                 key={project.id}

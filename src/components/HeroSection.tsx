@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDownRight, Sparkles } from 'lucide-react';
+import { ArrowDownRight, FileText, Sparkles } from 'lucide-react';
 import { PORTFOLIO } from '../data/portfolio';
 
 const ROLES_EN = [
@@ -20,9 +20,10 @@ interface HeroSectionProps {
   lang: 'en' | 'ar';
   scrollProgress: number;
   onNavigate: (id: string) => void;
+  onOpenResume: () => void;
 }
 
-export function HeroSection({ lang, scrollProgress, onNavigate }: HeroSectionProps) {
+export function HeroSection({ lang, scrollProgress, onNavigate, onOpenResume }: HeroSectionProps) {
   const [roleIdx, setRoleIdx] = useState(0);
 
   useEffect(() => {
@@ -107,6 +108,15 @@ export function HeroSection({ lang, scrollProgress, onNavigate }: HeroSectionPro
               className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-semibold text-white backdrop-blur-md transition hover:border-cyan-400/50 hover:bg-white/10"
             >
               {lang === 'ar' ? 'تواصل معي' : 'Start a Conversation'}
+            </button>
+
+            <button
+              onClick={onOpenResume}
+              data-cursor="CV"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 text-sm font-semibold text-slate-300 backdrop-blur-md transition hover:border-indigo-400/50 hover:text-white"
+            >
+              <FileText className="h-4 w-4 text-indigo-300" />
+              {lang === 'ar' ? 'السيرة الذاتية' : 'Resume / CV'}
             </button>
           </div>
         </div>

@@ -9,6 +9,8 @@ import { Navbar } from './components/Navbar';
 import { ScrollProgressRail } from './components/ScrollProgressRail';
 import { WaveVisualizer } from './components/WaveVisualizer';
 import { CommandPalette, type ThemePreset } from './components/CommandPalette';
+import { ClickRipple } from './components/ClickRipple';
+import { ResumeModal } from './components/ResumeModal';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -67,6 +69,7 @@ export function App() {
   const [hoveredProject, setHoveredProject] = useState<ProjectItem | null>(null);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [lang, setLang] = useState<'en' | 'ar'>('en');
   const [theme, setTheme] = useState<ThemePreset>('midnight');
@@ -165,12 +168,12 @@ export function App() {
 
   // Pause Lenis background scroll while modal or command palette is open
   useEffect(() => {
-    if (selectedProject || commandOpen) {
+    if (selectedProject || commandOpen || resumeOpen) {
       lenisRef.current?.stop();
     } else {
       lenisRef.current?.start();
     }
-  }, [selectedProject, commandOpen]);
+  }, [selectedProject, commandOpen, resumeOpen]);
 
   const handleNavigate = useCallback((id: string) => {
     audioRef.current?.playChime(659.25);
@@ -253,8 +256,9 @@ export function App() {
         }}
       />
 
-      {/* Custom Magnetic Cursor (Desktop) */}
+      {/* Custom Magnetic Cursor & Click Ripples */}
       <MagneticCursor />
+      <ClickRipple onBurst={() => worldRef.current?.triggerPulse()} />
 
       {/* Preloader */}
       {!preloaderDone && <Preloader onDone={() => setPreloaderDone(true)} />}
@@ -296,7 +300,12 @@ export function App() {
 
       {/* Scrollable Editorial Foreground */}
       <main className="relative z-10">
-        <HeroSection lang={lang} scrollProgress={scrollProgress} onNavigate={handleNavigate} />
+        <HeroSection
+          lang={lang}
+          scrollProgress={scrollProgress}
+          onNavigate={handleNavigate}
+          onOpenResume={() => setResumeOpen(true)}
+        />
         <AboutSection lang={lang} />
         <ProjectsSection
           lang={lang}
@@ -319,11 +328,15 @@ export function App() {
         onClose={() => setCommandOpen(false)}
         onNavigate={handleNavigate}
         onSelectProject={(p) => setSelectedProject(p)}
+        onOpenResume={() => setResumeOpen(true)}
         onCycleTheme={handleCycleTheme}
         onToggleLang={handleToggleLang}
         onToggleSound={handleToggleSound}
         onCopyEmail={handleCopyEmail}
       />
+
+      {/* Interactive Printable CV / Resume Modal */}
+      <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
 
       {/* Project Case Study Modal */}
       {selectedProject && (
