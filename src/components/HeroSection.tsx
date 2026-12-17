@@ -3,32 +3,46 @@ import { PORTFOLIO } from '../data/portfolio';
 
 interface HeroSectionProps {
   lang: 'en' | 'ar';
+  scrollProgress: number;
   onNavigate: (id: string) => void;
 }
 
-export function HeroSection({ lang, onNavigate }: HeroSectionProps) {
+export function HeroSection({ lang, scrollProgress, onNavigate }: HeroSectionProps) {
+  // Gentle cinema parallax & fade as user begins scrolling
+  const fadeProgress = Math.min(1, scrollProgress * 4.2);
+  const heroOpacity = Math.max(0.15, 1 - fadeProgress * 0.85);
+  const heroShiftY = fadeProgress * -34;
+
   return (
     <section
       id="hero"
       className="relative flex min-h-screen flex-col justify-center px-5 pt-24 pb-12 sm:px-8"
     >
-      <div className="mx-auto w-full max-w-6xl">
+      <div
+        className="mx-auto w-full max-w-6xl transition-transform duration-75 will-change-transform"
+        style={{
+          opacity: heroOpacity,
+          transform: `translate3d(0, ${heroShiftY}px, 0)`,
+        }}
+      >
         <div className="max-w-3xl">
           {/* Status badge */}
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-4 py-1.5 backdrop-blur-md">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-400/10 px-4 py-1.5 backdrop-blur-md">
             <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-            <span className="font-mono-tech text-xs font-semibold tracking-wider text-cyan-200 uppercase">
+            <span className="font-mono-tech text-xs font-medium tracking-wider text-cyan-200/90 uppercase">
               {PORTFOLIO.brand.domain} · Interactive 3D Experience
             </span>
           </div>
 
-          {/* Giant Kinetic Display Headline */}
-          <h1 className="font-display text-5xl font-extrabold leading-[0.94] tracking-tight text-white sm:text-7xl lg:text-[5.5rem]">
-            <span className="block text-slate-200">{PORTFOLIO.brand.name.toUpperCase()}</span>
-            <span className="mt-1 block bg-gradient-to-r from-cyan-300 via-indigo-300 to-orange-300 bg-clip-text text-transparent">
-              {PORTFOLIO.brand.heroTitleTop}
+          {/* Refined Editorial Display Headline */}
+          <h1 className="font-display text-5xl font-extrabold leading-[1.02] tracking-tight text-slate-100 sm:text-7xl lg:text-[5.25rem]">
+            <span className="block text-slate-300/90 font-semibold text-2xl sm:text-3xl mb-2 tracking-normal">
+              {lang === 'ar' ? 'أهلاً، أنا رامز —' : "Hi, I'm Ramez —"}
             </span>
-            <span className="block text-white">{PORTFOLIO.brand.heroTitleBottom}</span>
+            <span className="block bg-gradient-to-r from-cyan-200 via-indigo-200 to-amber-200 bg-clip-text text-transparent">
+              Creative Software
+            </span>
+            <span className="block text-slate-100">&amp; 3D Engineer.</span>
           </h1>
 
           {/* Tagline EN / AR */}

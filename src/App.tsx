@@ -129,16 +129,23 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#050814] text-white">
+    <div className="relative min-h-screen bg-[#060916] text-slate-100">
       {/* Fixed 3D WebGL Morphing Core & Starfield Backdrop */}
       <div
         ref={canvasHostRef}
         className="pointer-events-none fixed inset-0 z-0"
       />
 
+      {/* Soft Velvety Aurora Depth Layers */}
+      <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden">
+        <div className="absolute -left-32 -top-32 h-[34rem] w-[34rem] rounded-full bg-cyan-500/[0.07] blur-[120px]" />
+        <div className="absolute right-[-10%] top-[35%] h-[36rem] w-[36rem] rounded-full bg-indigo-500/[0.08] blur-[130px]" />
+        <div className="absolute bottom-[-12%] left-[25%] h-[30rem] w-[30rem] rounded-full bg-violet-500/[0.06] blur-[120px]" />
+      </div>
+
       {/* Subtle Ambient Vignette & Micro-Dot Texture */}
-      <div className="noise-overlay pointer-events-none fixed inset-0 z-[1] opacity-40" />
-      <div className="pointer-events-none fixed inset-0 z-[1] bg-[radial-gradient(circle_at_center,transparent_30%,#050814_110%)]" />
+      <div className="noise-overlay pointer-events-none fixed inset-0 z-[1] opacity-30" />
+      <div className="pointer-events-none fixed inset-0 z-[1] bg-[radial-gradient(circle_at_center,transparent_32%,#060916_115%)]" />
 
       {/* Custom Magnetic Cursor (Desktop) */}
       <MagneticCursor />
@@ -167,7 +174,7 @@ export function App() {
 
       {/* Scrollable Editorial Foreground */}
       <main className="relative z-10">
-        <HeroSection lang={lang} onNavigate={handleNavigate} />
+        <HeroSection lang={lang} scrollProgress={scrollProgress} onNavigate={handleNavigate} />
         <AboutSection lang={lang} />
         <ProjectsSection
           lang={lang}

@@ -67,7 +67,7 @@ export function TiltCard({
           ? 'transform 120ms ease-out'
           : 'transform 450ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
-      className={`relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b1124]/75 backdrop-blur-xl ${className}`}
+      className={`relative overflow-hidden rounded-3xl border border-white/[0.08] ring-1 ring-inset ring-white/[0.04] bg-[#0b1226]/72 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65)] backdrop-blur-2xl ${className}`}
     >
       {/* Dynamic spotlight glow following mouse */}
       <div
