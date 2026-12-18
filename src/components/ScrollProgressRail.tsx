@@ -3,7 +3,6 @@ import type { ScrollPalette } from '../data/themeStages';
 
 interface ScrollProgressRailProps {
   progress: number;
-  activeSection: string;
   stageIndex: number;
   palette: ScrollPalette;
   lang: LangCode;
@@ -11,11 +10,13 @@ interface ScrollProgressRailProps {
 }
 
 const STAGES = [
-  { id: 'hero', letter: 'R', stage: 0 },
-  { id: 'services', letter: 'A', stage: 1 },
-  { id: 'workflow', letter: 'M', stage: 2 },
-  { id: 'about', letter: 'E', stage: 3 },
-  { id: 'contact', letter: 'Z', stage: 4 },
+  { id: 'hero', token: 'R', stage: 0 },
+  { id: 'services', token: 'RAMEZ', stage: 1 },
+  { id: 'projects', token: 'R', stage: 2 },
+  { id: 'workflow', token: 'RAMEZ', stage: 3 },
+  { id: 'ai-workflow', token: 'R', stage: 4 },
+  { id: 'about', token: 'RAMEZ', stage: 5 },
+  { id: 'contact', token: 'R', stage: 6 },
 ];
 
 export function ScrollProgressRail({
@@ -33,7 +34,7 @@ export function ScrollProgressRail({
         isRtl ? 'left-4' : 'right-4'
       }`}
     >
-      <div className="font-mono-tech text-[10px]" style={{ color: palette.primary }}>
+      <div className="font-mono-tech text-[10px] font-bold" style={{ color: palette.primary }}>
         {Math.round(progress * 100)}%
       </div>
 
@@ -55,13 +56,15 @@ export function ScrollProgressRail({
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              data-cursor={item.letter}
+              data-cursor={item.token}
               aria-label={`Jump to ${item.id}`}
               className="group relative z-10 flex cursor-pointer items-center justify-center"
             >
               <span
-                className={`flex h-6 w-6 items-center justify-center rounded-full border font-display text-[10px] font-bold transition-all duration-300 ${
-                  isActive ? 'scale-115 text-slate-950' : 'border-slate-500/40 bg-slate-950/60 text-slate-400 group-hover:text-white'
+                className={`block h-3 w-3 rounded-full border transition-all duration-300 ${
+                  isActive
+                    ? 'scale-125'
+                    : 'border-slate-500/45 bg-slate-950/60 group-hover:border-white'
                 }`}
                 style={
                   isActive
@@ -72,16 +75,14 @@ export function ScrollProgressRail({
                       }
                     : undefined
                 }
-              >
-                {item.letter}
-              </span>
+              />
               <span
-                className={`glass-surface-strong pointer-events-none absolute whitespace-nowrap rounded-md px-2 py-0.5 font-mono-tech text-[10px] uppercase tracking-wider opacity-0 transition group-hover:opacity-100 ${
-                  isRtl ? 'left-8' : 'right-8'
-                }`}
-                style={{ color: 'var(--text-primary)' }}
+                className={`glass-surface-strong pointer-events-none absolute whitespace-nowrap rounded-lg px-2.5 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-wider transition ${
+                  isActive ? 'opacity-95' : 'opacity-0 group-hover:opacity-100'
+                } ${isRtl ? 'left-6' : 'right-6'}`}
+                style={{ color: isActive ? palette.primary : 'var(--text-primary)' }}
               >
-                {item.id}
+                0{item.stage + 1} · {item.token}
               </span>
             </button>
           );

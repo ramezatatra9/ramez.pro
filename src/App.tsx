@@ -7,8 +7,10 @@ import {
 } from './data/studioStore';
 import {
   applyPaletteToDocument,
+  DARK_SCROLL_PALETTES,
   getPaletteForStage,
   getStageIndexForSection,
+  LIGHT_SCROLL_PALETTES,
 } from './data/themeStages';
 import { HeroWorld } from './scene/HeroWorld';
 import { AmbientAudio } from './audio/AmbientAudio';
@@ -83,6 +85,7 @@ export function App() {
 
   const stageIndex = useMemo(() => getStageIndexForSection(activeSection), [activeSection]);
   const activePalette = useMemo(() => getPaletteForStage(theme, stageIndex), [theme, stageIndex]);
+  const paletteList = theme === 'dark' ? DARK_SCROLL_PALETTES : LIGHT_SCROLL_PALETTES;
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -112,7 +115,7 @@ export function App() {
     worldRef.current?.setThemeMode(theme);
   }, [theme]);
 
-  // Dynamically apply each of the 5 scroll-reactive theme worlds (initial + 4 additional moods)
+  // Apply each of the 7 scroll-reactive themes seamlessly to CSS + WebGL
   useEffect(() => {
     applyPaletteToDocument(activePalette);
     worldRef.current?.setPalette(activePalette);
@@ -165,21 +168,25 @@ export function App() {
       lenisRef.current = lenis;
     }
 
+    const detectActiveSection = () => {
+      const triggerY = window.innerHeight * 0.42;
+      let matched = SECTION_IDS[0];
+      for (let i = 0; i < SECTION_IDS.length; i++) {
+        const el = document.getElementById(SECTION_IDS[i]);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          matched = SECTION_IDS[i];
+        }
+      }
+      setActiveSection(matched);
+    };
+
     const updateScrollMetrics = (scroll: number, limit: number, velocity: number) => {
       const progress = limit > 0 ? Math.max(0, Math.min(1, scroll / limit)) : 0;
       setScrollProgress(progress);
       setScrollVelocity(velocity);
       worldRef.current?.setScrollState(progress, velocity);
       audioRef.current?.updateScroll(progress, velocity);
-
-      const mid = window.innerHeight * 0.45;
-      for (let i = SECTION_IDS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(SECTION_IDS[i]);
-        if (el && el.getBoundingClientRect().top <= mid) {
-          setActiveSection(SECTION_IDS[i]);
-          break;
-        }
-      }
+      detectActiveSection();
     };
 
     if (lenis) {
@@ -189,10 +196,12 @@ export function App() {
     }
 
     const onNativeScroll = () => {
+      detectActiveSection();
       if (lenis) return;
       const limit = document.documentElement.scrollHeight - window.innerHeight;
       updateScrollMetrics(window.scrollY, limit, 0);
     };
+    detectActiveSection();
     window.addEventListener('scroll', onNativeScroll, { passive: true });
 
     let rafId = 0;
@@ -303,48 +312,64 @@ export function App() {
       className="relative min-h-screen transition-colors duration-700"
       style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
     >
-      {/* Fixed 3D WebGL Kinetic Constellation & 5-Theme Morphing Horizon */}
+      {/* Cross-fading 7-Theme Full-Viewport Atmospheric Gradient Layer */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        {paletteList.map((pal, idx) => (
+          <div
+            key={pal.id}
+            className="absolute inset-0 transition-opacity duration-700 ease-out"
+            style={{
+              background: pal.backdropGradient,
+              opacity: idx === stageIndex ? 1 : 0,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Fixed 3D WebGL Kinetic Gems & Alternating R / RAMEZ World */}
       <div
         ref={canvasHostRef}
-        className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-500 ${
+        className={`pointer-events-none fixed inset-0 z-[1] transition-opacity duration-500 ${
           isHome ? 'opacity-100' : 'opacity-25'
         }`}
       />
 
       {/* Lightweight Non-WebGL Fallback Visual */}
       {!webglSupported && (
-        <div className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
+        <div className="pointer-events-none fixed inset-0 z-[1] flex items-center justify-center overflow-hidden">
           <div className="relative flex h-64 w-64 items-center justify-center rounded-full border border-cyan-400/25 bg-gradient-to-br from-blue-500/15 via-violet-500/15 to-cyan-400/15 animate-float-slow sm:h-72 sm:w-72">
-            <span className="font-display text-6xl font-extrabold text-cyan-400/35">
-              {['R', 'A', 'M', 'E', 'Z'][stageIndex]}
+            <span className="font-display text-4xl font-extrabold" style={{ color: activePalette.primary }}>
+              {activePalette.nameForm}
             </span>
-            <div className="absolute -inset-8 rounded-full border border-cyan-400/20 animate-orbit-slow" />
-            <div className="absolute -inset-16 rounded-full border border-violet-400/20 animate-orbit-reverse" />
           </div>
         </div>
       )}
 
-      {/* Futuristic Ambient Depth Orbs shifting dynamically with the 5 scroll themes */}
-      <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden">
+      {/* Futuristic Ambient Depth Orbs shifting visibly across all 7 scroll themes */}
+      <div className="pointer-events-none fixed inset-0 z-[2] overflow-hidden">
         <div
-          className="absolute -left-28 -top-28 h-[22rem] w-[22rem] rounded-full blur-[90px] transition-colors duration-700 sm:h-[34rem] sm:w-[34rem] sm:blur-[130px]"
-          style={{ backgroundColor: 'var(--glow-blue)' }}
+          className="absolute -left-24 -top-24 h-[24rem] w-[24rem] rounded-full blur-[95px] transition-colors duration-700 sm:h-[36rem] sm:w-[36rem] sm:blur-[135px]"
+          style={{ backgroundColor: activePalette.glow1 }}
         />
         <div
-          className="absolute right-[-12%] top-[32%] h-[22rem] w-[22rem] rounded-full blur-[95px] transition-colors duration-700 sm:h-[36rem] sm:w-[36rem] sm:blur-[140px]"
-          style={{ backgroundColor: 'var(--glow-violet)' }}
+          className="absolute right-[-10%] top-[34%] h-[24rem] w-[24rem] rounded-full blur-[95px] transition-colors duration-700 sm:h-[38rem] sm:w-[38rem] sm:blur-[140px]"
+          style={{ backgroundColor: activePalette.glow2 }}
+        />
+        <div
+          className="hidden sm:block absolute bottom-[-14%] left-[25%] h-[30rem] w-[30rem] rounded-full blur-[130px] transition-colors duration-700"
+          style={{ backgroundColor: activePalette.glow3 }}
         />
       </div>
 
       {/* Subtle Micro-Dot Texture */}
-      <div className="noise-overlay pointer-events-none fixed inset-0 z-[1] hidden opacity-35 sm:block" />
+      <div className="noise-overlay pointer-events-none fixed inset-0 z-[2] hidden opacity-35 sm:block" />
 
       {/* Harmonized Cursor Lens + Ambient Spotlight + Click Ripple */}
       <CursorSpotlight theme={theme} palette={activePalette} />
       <ClickRipple onBurst={() => worldRef.current?.triggerPulse()} />
 
-      {/* Minimal Cinematic Brand Reveal */}
-      {!entered && <EntranceScreen theme={theme} onDone={handleFinishIntro} />}
+      {/* Refined Brand Reveal on Entry / Refresh */}
+      {!entered && <EntranceScreen theme={theme} lang={lang} onDone={handleFinishIntro} />}
 
       {/* Top Glass Navigation */}
       <Navbar
@@ -359,16 +384,33 @@ export function App() {
         onNavigateSection={handleNavigateSection}
       />
 
-      {/* Kinetic R-A-M-E-Z Vertical Scroll Rail */}
+      {/* 7-Stage Vertical Scroll Rail */}
       {isHome && (
         <ScrollProgressRail
           progress={scrollProgress}
-          activeSection={activeSection}
           stageIndex={stageIndex}
           palette={activePalette}
           lang={lang}
           onNavigate={handleNavigateSection}
         />
+      )}
+
+      {/* Active Theme Mood Pill (bottom-center subtle indicator on home) */}
+      {isHome && (
+        <div className="pointer-events-none fixed bottom-5 left-1/2 z-30 hidden -translate-x-1/2 sm:block">
+          <div className="glass-surface-strong flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono-tech text-[10px]">
+            <span
+              className="h-2 w-2 rounded-full transition-colors duration-500"
+              style={{
+                backgroundColor: activePalette.primary,
+                boxShadow: `0 0 10px ${activePalette.primary}`,
+              }}
+            />
+            <span style={{ color: activePalette.primary }}>
+              {lang === 'ar' ? activePalette.labelAr : activePalette.labelEn}
+            </span>
+          </div>
+        </div>
       )}
 
       {/* Bottom Audio Wave Pill & Back-to-Top */}

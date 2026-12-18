@@ -1,36 +1,41 @@
 import * as THREE from 'three';
 import { isLowPowerDevice, isMobileOrTouch, prefersReducedMotion } from '../utils/performance';
 import type { LangCode, ThemeMode } from '../data/studioStore';
-import type { ScrollPalette } from '../data/themeStages';
+import type { GemFormationMode, NameFormMode, ScrollPalette } from '../data/themeStages';
 
-interface KineticGlyph {
-  group: THREE.Group;
-  cardMat: THREE.MeshPhysicalMaterial;
-  faceMat: THREE.MeshBasicMaterial;
-  rimMat: THREE.LineBasicMaterial;
+interface GemItem {
+  mesh: THREE.Mesh;
   index: number;
+  frac: number;
 }
 
 /**
- * Ramez Pro — Kinetic Scroll-Driven 3D Name Choreography & 5-Theme Morphing World
- * - Never renders "RAMEZ" as a static word block; instead choreographs individual 3D glass-crystal
- *   glyphs (R -> A -> M -> E -> Z) sweeping forward and spiraling through depth as the user scrolls.
- * - Morphs fog, lights, GLSL horizon, prism helix, and GPU particles smoothly across 5 theme worlds.
+ * Ramez Pro — 7-Theme Morphing 3D World with Alternating R <-> RAMEZ Centerpiece
+ * and Dynamic Crystal Gem Formations.
  */
 export class HeroWorld {
   private readonly scene: THREE.Scene;
   private readonly camera: THREE.PerspectiveCamera;
   private readonly renderer: THREE.WebGLRenderer;
 
-  private readonly constellationGroup = new THREE.Group();
-  private readonly glyphs: KineticGlyph[] = [];
+  private readonly centerpieceGroup = new THREE.Group();
+  private readonly rGroup = new THREE.Group();
+  private readonly ramezGroup = new THREE.Group();
   private readonly helixGroup = new THREE.Group();
-  private readonly prismMeshes: { mesh: THREE.Mesh; baseAngle: number; radius: number; yOff: number }[] = [];
+  private readonly gems: GemItem[] = [];
 
-  private readonly prismMat: THREE.MeshPhysicalMaterial;
-  private readonly prismWireMat: THREE.MeshBasicMaterial;
+  private readonly rCardMat: THREE.MeshPhysicalMaterial;
+  private readonly rFaceMat: THREE.MeshBasicMaterial;
+  private readonly rRimMat: THREE.LineBasicMaterial;
+
+  private readonly ramezCardMat: THREE.MeshPhysicalMaterial;
+  private readonly ramezFaceMat: THREE.MeshBasicMaterial;
+  private readonly ramezRimMat: THREE.LineBasicMaterial;
+
+  private readonly gemMat: THREE.MeshPhysicalMaterial;
+  private readonly gemWireMat: THREE.MeshBasicMaterial;
   private readonly neuralLineMat: THREE.LineBasicMaterial;
-  private readonly glyphTextures: THREE.CanvasTexture[] = [];
+  private readonly textures: THREE.CanvasTexture[] = [];
 
   private readonly horizonUniforms: {
     uTime: { value: number };
@@ -59,13 +64,17 @@ export class HeroWorld {
   private readonly rimLight: THREE.PointLight;
   private readonly ambientLight: THREE.AmbientLight;
 
-  private targetFogColor = new THREE.Color('#040814');
+  private targetFogColor = new THREE.Color('#04091a');
   private targetPrimary = new THREE.Color('#22d3ee');
   private targetSecondary = new THREE.Color('#3b82f6');
-  private targetTertiary = new THREE.Color('#8b5cf6');
+  private targetTertiary = new THREE.Color('#818cf8');
   private currentPrimary = new THREE.Color('#22d3ee');
   private currentSecondary = new THREE.Color('#3b82f6');
-  private currentTertiary = new THREE.Color('#8b5cf6');
+  private currentTertiary = new THREE.Color('#818cf8');
+
+  private targetNameForm: NameFormMode = 'R';
+  private morphBlend = 0; // 0 = R, 1 = RAMEZ
+  private gemMode: GemFormationMode = 'crown';
 
   private mouseTarget = new THREE.Vector2(0, 0);
   private mouseCurrent = new THREE.Vector2(0, 0);
@@ -87,13 +96,13 @@ export class HeroWorld {
 
   constructor(container: HTMLElement) {
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2('#040814', 0.036);
+    this.scene.fog = new THREE.FogExp2('#04091a', 0.035);
 
     const width = container.clientWidth || window.innerWidth;
     const height = Math.max(1, container.clientHeight || window.innerHeight);
 
     this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 110);
-    this.camera.position.set(0, 0.35, 11.5);
+    this.camera.position.set(0, 0.35, 11.6);
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: !this.lowPower && !this.mobile,
@@ -125,124 +134,142 @@ export class HeroWorld {
     this.fillLight.position.set(5.2, -2.2, 4.5);
     this.scene.add(this.fillLight);
 
-    this.rimLight = new THREE.PointLight('#8b5cf6', 26, 28, 1.4);
+    this.rimLight = new THREE.PointLight('#818cf8', 26, 28, 1.4);
     this.rimLight.position.set(0, 3.8, -3.5);
     this.scene.add(this.rimLight);
 
-    // 2. Five Kinetic 3D Glass-Crystal Letter Glyphs: R, A, M, E, Z
-    // Each letter lives on its own orbital holographic prism card and cycles forward as you scroll.
-    const letters = ['R', 'A', 'M', 'E', 'Z'];
-    const cardGeo = new THREE.BoxGeometry(2.35, 2.85, 0.14);
-    const faceGeo = new THREE.PlaneGeometry(2.1, 2.55);
-    const rimPoints = [
-      new THREE.Vector3(-1.24, -1.49, 0.09),
-      new THREE.Vector3(1.24, -1.49, 0.09),
-      new THREE.Vector3(1.24, 1.49, 0.09),
-      new THREE.Vector3(-1.24, 1.49, 0.09),
-    ];
-    const rimGeo = new THREE.BufferGeometry().setFromPoints(rimPoints);
+    // 2A. Monogram "R" Crystal Centerpiece
+    const rTex = this.createBrandTexture('R');
+    this.textures.push(rTex);
 
-    letters.forEach((char, idx) => {
-      const tex = this.createGlyphTexture(char, idx);
-      this.glyphTextures.push(tex);
-
-      const group = new THREE.Group();
-
-      const cardMat = new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color('#0f172a'),
-        metalness: 0.2,
-        roughness: 0.1,
-        transparent: true,
-        opacity: 0.42,
-        depthWrite: false,
-        clearcoat: 1.0,
-        iridescence: 0.85,
-      });
-      const cardMesh = new THREE.Mesh(cardGeo, cardMat);
-      group.add(cardMesh);
-
-      const faceMat = new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        opacity: 1,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      });
-      const frontFace = new THREE.Mesh(faceGeo, faceMat);
-      frontFace.position.z = 0.085;
-      group.add(frontFace);
-
-      const backFace = new THREE.Mesh(faceGeo, faceMat);
-      backFace.position.z = -0.085;
-      backFace.rotation.y = Math.PI;
-      group.add(backFace);
-
-      const rimMat = new THREE.LineBasicMaterial({
-        color: '#22d3ee',
-        transparent: true,
-        opacity: 0.72,
-      });
-      group.add(new THREE.LineLoop(rimGeo, rimMat));
-
-      this.constellationGroup.add(group);
-      this.glyphs.push({ group, cardMat, faceMat, rimMat, index: idx });
-    });
-
-    // 3. Sculptural Kinetic Glass Prism Helix sweeping around the active glyph
-    this.prismMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#3b82f6'),
-      metalness: 0.2,
-      roughness: 0.08,
+    this.rCardMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#0f172a'),
+      metalness: 0.22,
+      roughness: 0.1,
       transparent: true,
-      opacity: 0.38,
+      opacity: 0.44,
       depthWrite: false,
       clearcoat: 1.0,
-      iridescence: 0.9,
+      iridescence: 0.85,
     });
-    this.prismWireMat = new THREE.MeshBasicMaterial({
+    this.rGroup.add(new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.9, 0.16), this.rCardMat));
+
+    this.rFaceMat = new THREE.MeshBasicMaterial({
+      map: rTex,
+      transparent: true,
+      opacity: 1,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const rFront = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.6), this.rFaceMat);
+    rFront.position.z = 0.095;
+    const rBack = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.6), this.rFaceMat);
+    rBack.position.z = -0.095;
+    rBack.rotation.y = Math.PI;
+    this.rGroup.add(rFront, rBack);
+
+    this.rRimMat = new THREE.LineBasicMaterial({ color: '#22d3ee', transparent: true, opacity: 0.78 });
+    const rRimGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-1.32, -1.52, 0.1),
+      new THREE.Vector3(1.32, -1.52, 0.1),
+      new THREE.Vector3(1.32, 1.52, 0.1),
+      new THREE.Vector3(-1.32, 1.52, 0.1),
+    ]);
+    this.rGroup.add(new THREE.LineLoop(rRimGeo, this.rRimMat));
+    this.centerpieceGroup.add(this.rGroup);
+
+    // 2B. Full Wordmark "RAMEZ" Crystal Crest (alternates cleanly with "R")
+    const ramezTex = this.createBrandTexture('RAMEZ');
+    this.textures.push(ramezTex);
+
+    this.ramezCardMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#0f172a'),
+      metalness: 0.22,
+      roughness: 0.1,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      clearcoat: 1.0,
+      iridescence: 0.85,
+    });
+    this.ramezGroup.add(new THREE.Mesh(new THREE.BoxGeometry(5.1, 1.85, 0.16), this.ramezCardMat));
+
+    this.ramezFaceMat = new THREE.MeshBasicMaterial({
+      map: ramezTex,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const ramezFront = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.5), this.ramezFaceMat);
+    ramezFront.position.z = 0.095;
+    const ramezBack = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.5), this.ramezFaceMat);
+    ramezBack.position.z = -0.095;
+    ramezBack.rotation.y = Math.PI;
+    this.ramezGroup.add(ramezFront, ramezBack);
+
+    this.ramezRimMat = new THREE.LineBasicMaterial({ color: '#22d3ee', transparent: true, opacity: 0 });
+    const ramezRimGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-2.62, -0.98, 0.1),
+      new THREE.Vector3(2.62, -0.98, 0.1),
+      new THREE.Vector3(2.62, 0.98, 0.1),
+      new THREE.Vector3(-2.62, 0.98, 0.1),
+    ]);
+    this.ramezGroup.add(new THREE.LineLoop(ramezRimGeo, this.ramezRimMat));
+    this.centerpieceGroup.add(this.ramezGroup);
+
+    // 3. Sculptural Crystal Gems Surrounding the Name (User's Favorite Effect!)
+    this.gemMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#3b82f6'),
+      metalness: 0.22,
+      roughness: 0.06,
+      transparent: true,
+      opacity: 0.46,
+      depthWrite: false,
+      clearcoat: 1.0,
+      iridescence: 0.95,
+    });
+    this.gemWireMat = new THREE.MeshBasicMaterial({
       color: '#22d3ee',
       wireframe: true,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.48,
     });
 
-    const prismCount = this.mobile ? 12 : 20;
-    const prismGeo = new THREE.OctahedronGeometry(0.22, 0);
-    const wireGeo = new THREE.OctahedronGeometry(0.24, 0);
+    const gemCount = this.mobile ? 14 : 22;
+    const gemGeo = new THREE.OctahedronGeometry(0.24, 0);
+    const wireGeo = new THREE.OctahedronGeometry(0.26, 0);
     const spiralPoints: THREE.Vector3[] = [];
 
-    for (let i = 0; i < prismCount; i++) {
-      const frac = i / prismCount;
+    for (let i = 0; i < gemCount; i++) {
+      const frac = i / gemCount;
+      const mesh = new THREE.Mesh(gemGeo, this.gemMat);
+      mesh.scale.set(0.7, 1.85, 0.45);
+      mesh.add(new THREE.Mesh(wireGeo, this.gemWireMat));
+
       const angle = frac * Math.PI * 3.2;
       const radius = 3.0 + Math.sin(frac * Math.PI) * 0.95;
-      const yOff = (frac - 0.5) * 4.4;
-
-      const mesh = new THREE.Mesh(prismGeo, this.prismMat);
-      mesh.scale.set(0.68, 1.8, 0.42);
-      mesh.position.set(Math.cos(angle) * radius, yOff, Math.sin(angle) * radius * 0.55 - 0.4);
-      mesh.rotation.set(frac * 2.1, angle, frac * 1.4);
-      mesh.add(new THREE.Mesh(wireGeo, this.prismWireMat));
-
+      mesh.position.set(
+        Math.cos(angle) * radius,
+        (frac - 0.5) * 4.2,
+        Math.sin(angle) * radius * 0.55 - 0.3,
+      );
       this.helixGroup.add(mesh);
-      this.prismMeshes.push({ mesh, baseAngle: angle, radius, yOff });
+      this.gems.push({ mesh, index: i, frac });
       spiralPoints.push(mesh.position.clone());
     }
 
     this.neuralLineMat = new THREE.LineBasicMaterial({
-      color: '#8b5cf6',
+      color: '#818cf8',
       transparent: true,
       opacity: 0.36,
     });
-    const spiralCurve = new THREE.CatmullRomCurve3(spiralPoints);
+    const curve = new THREE.CatmullRomCurve3(spiralPoints);
     this.helixGroup.add(
-      new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(spiralCurve.getPoints(84)),
-        this.neuralLineMat,
-      ),
+      new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(84)), this.neuralLineMat),
     );
-
-    this.constellationGroup.add(this.helixGroup);
-    this.scene.add(this.constellationGroup);
+    this.centerpieceGroup.add(this.helixGroup);
+    this.scene.add(this.centerpieceGroup);
 
     // 4. Custom GLSL Undulating Horizon Wave Field
     this.horizonUniforms = {
@@ -250,11 +277,11 @@ export class HeroWorld {
       uScroll: { value: 0 },
       uMouse: { value: new THREE.Vector2(0, 0) },
       uColorA: { value: new THREE.Color('#3b82f6') },
-      uColorB: { value: new THREE.Color('#8b5cf6') },
-      uOpacity: { value: 0.32 },
+      uColorB: { value: new THREE.Color('#818cf8') },
+      uOpacity: { value: 0.34 },
     };
 
-    const segW = this.mobile ? 28 : 54;
+    const segW = this.mobile ? 26 : 52;
     const horizonGeo = new THREE.PlaneGeometry(38, 24, segW, segW);
     horizonGeo.rotateX(-Math.PI / 2);
 
@@ -298,7 +325,7 @@ export class HeroWorld {
       uVelocity: { value: 0 },
       uMouse: { value: new THREE.Vector2(0, 0) },
       uColorA: { value: new THREE.Color('#22d3ee') },
-      uColorB: { value: new THREE.Color('#8b5cf6') },
+      uColorB: { value: new THREE.Color('#818cf8') },
       uPixelRatio: { value: pr },
       uOpacityScale: { value: 0.78 },
     };
@@ -326,35 +353,38 @@ export class HeroWorld {
     }
   }
 
-  private createGlyphTexture(letter: string, index: number): THREE.CanvasTexture {
+  private createBrandTexture(text: 'R' | 'RAMEZ'): THREE.CanvasTexture {
+    const isSingle = text === 'R';
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 620;
+    canvas.width = isSingle ? 512 : 1280;
+    canvas.height = isSingle ? 600 : 400;
     const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle step tag at top of the glyph crystal
-    ctx.font = '600 24px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
-    ctx.fillText(`0${index + 1} // GLYPH`, canvas.width / 2, 82);
 
-    // Crisp Metallic/Neon Glyph Letter
-    ctx.font = '800 320px "Sora", "Space Grotesk", system-ui, sans-serif';
-    const grad = ctx.createLinearGradient(120, 140, 390, 480);
+    ctx.font = '600 24px "JetBrains Mono", monospace';
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.76)';
+    ctx.fillText(isSingle ? 'RAMEZ.PRO' : 'AI · DIGITAL · STUDIO', canvas.width / 2, isSingle ? 86 : 74);
+
+    ctx.font = isSingle
+      ? '800 320px "Sora", "Space Grotesk", system-ui, sans-serif'
+      : '800 205px "Sora", "Space Grotesk", system-ui, sans-serif';
+
+    const grad = ctx.createLinearGradient(0, 80, canvas.width, canvas.height - 60);
     grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.55, '#bae6fd');
-    grad.addColorStop(1, '#ddd6fe');
+    grad.addColorStop(0.5, '#e0f2fe');
+    grad.addColorStop(1, '#ede9fe');
 
-    ctx.shadowColor = 'rgba(56, 189, 248, 0.65)';
-    ctx.shadowBlur = 28;
+    ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
+    ctx.shadowBlur = 24;
     ctx.fillStyle = grad;
-    ctx.fillText(letter, canvas.width / 2, 330);
+    ctx.fillText(text, canvas.width / 2, isSingle ? 330 : 230);
 
     ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
-    ctx.strokeText(letter, canvas.width / 2, 330);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.strokeText(text, canvas.width / 2, isSingle ? 330 : 230);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.anisotropy = 4;
@@ -377,14 +407,14 @@ export class HeroWorld {
       this.ambientLight.intensity = 1.25;
       this.keyLight.intensity = 34;
       this.fillLight.intensity = 30;
-      this.horizonUniforms.uOpacity.value = 0.32;
+      this.horizonUniforms.uOpacity.value = 0.34;
       this.particleMat.blending = THREE.AdditiveBlending;
       this.particleUniforms.uOpacityScale.value = 0.78;
     } else {
       this.ambientLight.intensity = 1.65;
       this.keyLight.intensity = 20;
       this.fillLight.intensity = 18;
-      this.horizonUniforms.uOpacity.value = 0.22;
+      this.horizonUniforms.uOpacity.value = 0.24;
       this.particleMat.blending = THREE.NormalBlending;
       this.particleUniforms.uOpacityScale.value = 0.44;
     }
@@ -397,7 +427,13 @@ export class HeroWorld {
     this.targetPrimary.set(palette.primary);
     this.targetSecondary.set(palette.secondary);
     this.targetTertiary.set(palette.tertiary);
-    if (this.reducedMotion) this.renderOnce();
+    this.targetNameForm = palette.nameForm;
+    this.gemMode = palette.gemMode;
+    this.pulseEnergy = Math.max(this.pulseEnergy, 0.75);
+    if (this.reducedMotion) {
+      this.morphBlend = this.targetNameForm === 'RAMEZ' ? 1 : 0;
+      this.renderOnce();
+    }
   }
 
   public setLang(lang: LangCode): void {
@@ -450,15 +486,59 @@ export class HeroWorld {
     if (this.reducedMotion) this.renderOnce();
   };
 
+  private computeGemTarget(g: GemItem, t: number): [number, number, number] {
+    const f = g.frac;
+    const angle = f * Math.PI * 2;
+    switch (this.gemMode) {
+      case 'crown': {
+        const r = 2.95 + Math.sin(f * Math.PI * 4 + t * 0.8) * 0.28;
+        return [Math.cos(angle) * r, Math.sin(f * Math.PI * 4 + t) * 0.85, Math.sin(angle) * r * 0.52];
+      }
+      case 'helix': {
+        const sp = f * Math.PI * 3.4 + t * 0.35;
+        const r = 3.15 + Math.sin(f * Math.PI) * 0.85;
+        return [Math.cos(sp) * r, (f - 0.5) * 4.4, Math.sin(sp) * r * 0.55];
+      }
+      case 'cascade': {
+        const x = (f - 0.5) * 6.8;
+        const y = Math.sin(f * Math.PI * 2 + t * 0.9) * 1.45;
+        const z = Math.cos(f * Math.PI * 2) * 1.2 - 0.4;
+        return [x, y, z];
+      }
+      case 'steps': {
+        const tier = (g.index % 6) - 2.5;
+        const a = f * Math.PI * 2 + t * 0.4;
+        return [Math.cos(a) * 3.3, tier * 0.72, Math.sin(a) * 1.6];
+      }
+      case 'vortex': {
+        const sp = f * Math.PI * 4 + t * 1.1;
+        const r = 2.2 + f * 1.8;
+        return [Math.cos(sp) * r, Math.sin(sp) * r * 0.75, (f - 0.5) * 2.6];
+      }
+      case 'constellation': {
+        const r = 3.6 + (g.index % 3) * 0.55;
+        return [Math.cos(angle) * r, Math.sin(angle) * r * 0.68, Math.sin(f * Math.PI * 3) * 1.1];
+      }
+      case 'bloom': {
+        const r = 2.6 + Math.sin(t * 1.4 + f * Math.PI * 2) * 0.95;
+        return [Math.cos(angle) * r, Math.sin(angle) * r * 0.8, Math.cos(f * Math.PI * 2) * 1.2];
+      }
+    }
+  }
+
   private updateFrame(dt: number, t: number): void {
     const ease = this.reducedMotion ? 1 : 1 - Math.exp(-6.5 * dt);
-    const colorEase = this.reducedMotion ? 1 : 1 - Math.exp(-4.2 * dt);
+    const colorEase = this.reducedMotion ? 1 : 1 - Math.exp(-5.0 * dt);
 
     this.mouseCurrent.lerp(this.mouseTarget, ease);
     this.smoothScroll +=
       (this.scrollProgress - this.smoothScroll) * (this.reducedMotion ? 1 : 1 - Math.exp(-7.5 * dt));
 
-    // Smoothly interpolate all 3D lights, shaders, fog, and crystals to the active scroll theme!
+    // Smoothly morph between R (0) and RAMEZ (1)
+    const targetMorph = this.targetNameForm === 'RAMEZ' ? 1 : 0;
+    this.morphBlend += (targetMorph - this.morphBlend) * (this.reducedMotion ? 1 : 1 - Math.exp(-5.2 * dt));
+
+    // Smoothly interpolate 3D colors across the 7 themes
     this.currentPrimary.lerp(this.targetPrimary, colorEase);
     this.currentSecondary.lerp(this.targetSecondary, colorEase);
     this.currentTertiary.lerp(this.targetTertiary, colorEase);
@@ -470,8 +550,8 @@ export class HeroWorld {
     this.keyLight.color.copy(this.currentPrimary);
     this.fillLight.color.copy(this.currentSecondary);
     this.rimLight.color.copy(this.currentTertiary);
-    this.prismMat.color.copy(this.currentSecondary);
-    this.prismWireMat.color.copy(this.currentPrimary);
+    this.gemMat.color.copy(this.currentSecondary);
+    this.gemWireMat.color.copy(this.currentPrimary);
     this.neuralLineMat.color.copy(this.currentTertiary);
 
     this.horizonUniforms.uColorA.value.copy(this.currentSecondary);
@@ -497,74 +577,68 @@ export class HeroWorld {
     const heroSideSign = this.lang === 'ar' ? -1 : 1;
     const heroFocus = Math.max(0, 1 - s * 4.5);
 
-    // Move the focal constellation gracefully across scroll stages
     const targetX = isMobileViewport
-      ? Math.sin(s * Math.PI * 2) * 0.25
-      : heroFocus * 2.65 * heroSideSign + (1 - heroFocus) * Math.sin(s * Math.PI * 2.2) * -2.6;
+      ? Math.sin(s * Math.PI * 2) * 0.2
+      : heroFocus * 2.7 * heroSideSign + (1 - heroFocus) * Math.sin(s * Math.PI * 2.6) * -2.6;
     const targetY = isMobileViewport
       ? heroFocus * 1.6 + Math.cos(s * Math.PI * 2) * 0.2
-      : Math.cos(s * Math.PI * 2) * 0.35;
-    const targetZ = isMobileViewport ? -1.8 - s * 1.2 : -s * 1.5;
-    const targetScale = isMobileViewport ? 0.68 : 1.0;
+      : Math.cos(s * Math.PI * 2.5) * 0.35 + (this.reducedMotion ? 0 : Math.sin(t * 0.9) * 0.14);
+    const targetZ = isMobileViewport ? -1.9 - s * 1.2 : -s * 1.4;
+    const targetScale = isMobileViewport ? 0.62 : 0.96;
 
-    this.constellationGroup.position.x += (targetX - this.constellationGroup.position.x) * ease;
-    this.constellationGroup.position.y += (targetY - this.constellationGroup.position.y) * ease;
-    this.constellationGroup.position.z += (targetZ - this.constellationGroup.position.z) * ease;
-    this.constellationGroup.scale.setScalar(
-      this.constellationGroup.scale.x + (targetScale - this.constellationGroup.scale.x) * ease,
+    this.centerpieceGroup.position.x += (targetX - this.centerpieceGroup.position.x) * ease;
+    this.centerpieceGroup.position.y += (targetY - this.centerpieceGroup.position.y) * ease;
+    this.centerpieceGroup.position.z += (targetZ - this.centerpieceGroup.position.z) * ease;
+    this.centerpieceGroup.scale.setScalar(
+      this.centerpieceGroup.scale.x + (targetScale - this.centerpieceGroup.scale.x) * ease,
     );
 
-    // Kinetic Carousel Choreography for R -> A -> M -> E -> Z during scroll:
-    // Scroll 0.0 -> R in spotlight; 0.25 -> A; 0.50 -> M; 0.75 -> E; 1.0 -> Z!
-    const activeStage = s * 4.0; // continuous 0..4
-    const velTwist = Math.max(-0.55, Math.min(0.55, this.scrollVelocity * 0.025));
+    // Alternating R <-> RAMEZ morph with 3D spin & opacity crossfade
+    const rVis = Math.max(0, 1 - this.morphBlend * 1.25);
+    const ramezVis = Math.max(0, (this.morphBlend - 0.15) / 0.85);
+    const baseTurnY = (this.lang === 'ar' ? 0.16 : -0.16) * heroFocus;
+    const velTwist = Math.max(-0.5, Math.min(0.5, this.scrollVelocity * 0.025));
 
-    this.glyphs.forEach((g) => {
-      const delta = g.index - activeStage; // 0 when this letter is the active stage
-      const absD = Math.abs(delta);
-      const focusWeight = Math.max(0, 1 - absD * 0.85);
+    this.rGroup.visible = rVis > 0.02;
+    this.rGroup.scale.setScalar(0.65 + rVis * 0.38);
+    this.rGroup.rotation.y =
+      baseTurnY + this.mouseCurrent.x * 0.36 + (1 - rVis) * Math.PI * 0.65 + Math.sin(t * 0.5) * 0.08;
+    this.rGroup.rotation.x = -this.mouseCurrent.y * 0.24 + velTwist * 0.4;
+    this.rFaceMat.opacity = rVis;
+    this.rCardMat.opacity = (this.theme === 'dark' ? 0.42 : 0.52) * rVis;
+    this.rCardMat.color.copy(this.currentSecondary).multiplyScalar(0.32);
+    this.rRimMat.color.copy(this.currentPrimary);
+    this.rRimMat.opacity = 0.78 * rVis;
 
-      // Orbit in a sweeping 3D arc: active glyph steps forward, others spiral cleanly into deep bokeh
-      const orbitAngle = delta * 1.05 + t * 0.14;
-      const gx = Math.sin(orbitAngle) * (absD < 0.2 ? 0.45 * absD : 2.35);
-      const gy = -delta * 0.72 + (this.reducedMotion ? 0 : Math.sin(t * 1.3 + g.index) * 0.14);
-      const gz = focusWeight * 1.45 - absD * 2.2;
+    this.ramezGroup.visible = ramezVis > 0.02;
+    this.ramezGroup.scale.setScalar(0.65 + ramezVis * 0.35);
+    this.ramezGroup.rotation.y =
+      baseTurnY + this.mouseCurrent.x * 0.32 - (1 - ramezVis) * Math.PI * 0.65 + Math.sin(t * 0.45) * 0.06;
+    this.ramezGroup.rotation.x = -this.mouseCurrent.y * 0.22 + velTwist * 0.35;
+    this.ramezFaceMat.opacity = ramezVis;
+    this.ramezCardMat.opacity = (this.theme === 'dark' ? 0.4 : 0.5) * ramezVis;
+    this.ramezCardMat.color.copy(this.currentSecondary).multiplyScalar(0.32);
+    this.ramezRimMat.color.copy(this.currentPrimary);
+    this.ramezRimMat.opacity = 0.78 * ramezVis;
 
-      g.group.position.set(gx, gy, gz);
-
-      const scaleVal = 0.42 + focusWeight * 0.72;
-      g.group.scale.setScalar(scaleVal);
-
-      // Smooth 3D rotation + scroll-velocity banking
-      g.group.rotation.y =
-        Math.sin(orbitAngle) * 0.48 +
-        this.mouseCurrent.x * (0.28 + focusWeight * 0.25) +
-        delta * 0.35;
-      g.group.rotation.x = -this.mouseCurrent.y * 0.25 + velTwist * 0.55;
-      g.group.rotation.z = delta * -0.09 + velTwist * 0.22;
-
-      // Active glyph glows brightly; distant glyphs fade softly into atmospheric depth
-      g.faceMat.opacity = 0.14 + focusWeight * 0.86;
-      g.cardMat.opacity = this.theme === 'dark' ? 0.12 + focusWeight * 0.38 : 0.18 + focusWeight * 0.45;
-      g.cardMat.color.copy(this.theme === 'dark' ? this.currentSecondary : this.currentPrimary).multiplyScalar(0.35);
-      g.rimMat.color.copy(this.currentPrimary);
-      g.rimMat.opacity = 0.18 + focusWeight * 0.72;
+    // Surrounding Crystal Gems smoothly morph into each section's formation
+    this.helixGroup.rotation.y = t * 0.2 + this.mouseCurrent.x * 0.28 + s * Math.PI * 1.6;
+    this.helixGroup.rotation.z = Math.sin(t * 0.25) * 0.12 + velTwist * 0.3;
+    const gemLerp = this.reducedMotion ? 1 : 1 - Math.exp(-4.5 * dt);
+    this.gems.forEach((g) => {
+      const [tx, ty, tz] = this.computeGemTarget(g, t);
+      g.mesh.position.x += (tx - g.mesh.position.x) * gemLerp;
+      g.mesh.position.y += (ty - g.mesh.position.y) * gemLerp;
+      g.mesh.position.z += (tz - g.mesh.position.z) * gemLerp;
+      if (!this.reducedMotion) {
+        g.mesh.rotation.x += dt * (0.4 + (g.index % 4) * 0.12);
+        g.mesh.rotation.y += dt * 0.55;
+      }
     });
-
-    // Kinetic Glass Prism Helix rotates with time & scroll
-    this.helixGroup.rotation.y = t * 0.2 + this.mouseCurrent.x * 0.28 + s * Math.PI * 1.25;
-    this.helixGroup.rotation.z = Math.sin(t * 0.25) * 0.14 + velTwist * 0.3;
-    if (!this.reducedMotion) {
-      this.prismMeshes.forEach((p, idx) => {
-        p.mesh.rotation.x += dt * (0.35 + (idx % 4) * 0.1);
-        p.mesh.rotation.y += dt * 0.45;
-        p.mesh.position.y = p.yOff + Math.sin(t * 1.2 + idx * 0.5) * 0.16;
-      });
-    }
 
     const camTargetX = this.mouseCurrent.x * 0.65;
     const camTargetY = 0.35 + this.mouseCurrent.y * 0.45 - s * 0.75;
-    const camTargetZ = 11.5 - Math.sin(s * Math.PI) * 1.1;
+    const camTargetZ = 11.6 - Math.sin(s * Math.PI) * 1.1;
     this.camera.position.x += (camTargetX - this.camera.position.x) * ease;
     this.camera.position.y += (camTargetY - this.camera.position.y) * ease;
     this.camera.position.z += (camTargetZ - this.camera.position.z) * ease;
@@ -595,7 +669,7 @@ export class HeroWorld {
     window.removeEventListener('pointermove', this.handlePointerMove);
     document.removeEventListener('visibilitychange', this.handleVisibility);
 
-    this.glyphTextures.forEach((tex) => tex.dispose());
+    this.textures.forEach((tex) => tex.dispose());
     this.scene.traverse((obj) => {
       if (
         obj instanceof THREE.Mesh ||
