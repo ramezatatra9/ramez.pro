@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Bot, Send, Sparkles, User, X } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowUpRight, Bot, RotateCcw, Send, Sparkles, User, X } from 'lucide-react';
 import type { LangCode } from '../data/studioStore';
 import { answerFromRamezKnowledge } from '../data/ramezKnowledge';
 
@@ -18,18 +18,58 @@ interface RamezAIChatProps {
 
 const STARTER_PROMPTS = {
   en: [
-    'Who is Ramez & what is his major?',
-    'Can Ramez build an online store or sales system?',
-    'How is security handled with 65–85% AI?',
-    'Can Ramez teach me to build sites with AI?',
+    'Who is Ramez, his university & GPA?',
+    'Can Ramez build an e-commerce store or sales system?',
+    'How does he guarantee strong security with 65–85% AI?',
+    'Can Ramez teach me to build websites with AI?',
   ],
   ar: [
-    'من هو رامز وما تخصصه الجامعي؟',
-    'هل يقدر رامز يبني متجر أو نظام مبيعات؟',
-    'كيف يضمن الأمان رغم 65–85% ذكاء اصطناعي؟',
-    'هل يمكنني تعلم بناء المواقع بالـ AI مع رامز؟',
+    'من هو رامز وما تخصصه ومعدله؟',
+    'هل يقدر رامز يبني متجر أو نظام مبيعات ومخزون؟',
+    'كيف يضمن أمان قوي مع 65–85% ذكاء اصطناعي؟',
+    'كيف أتعلم وأبني مواقع بالـ AI مع رامز؟',
   ],
 };
+
+/**
+ * Safely renders bold (`**text**`) and inline code (`` `text` ``) spans
+ * without dangerouslySetInnerHTML.
+ */
+function FormattedMessageText({ text }: { text: string }) {
+  const lines = text.split('\n');
+  return (
+    <div className="space-y-1.5">
+      {lines.map((line, lineIdx) => {
+        if (!line.trim()) return <div key={lineIdx} className="h-1" />;
+        const tokens = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+        return (
+          <p key={lineIdx} className="leading-relaxed">
+            {tokens.map((tok, tokIdx) => {
+              if (tok.startsWith('**') && tok.endsWith('**')) {
+                return (
+                  <strong key={tokIdx} className="font-bold" style={{ color: 'var(--text-heading)' }}>
+                    {tok.slice(2, -2)}
+                  </strong>
+                );
+              }
+              if (tok.startsWith('`') && tok.endsWith('`')) {
+                return (
+                  <code
+                    key={tokIdx}
+                    className="rounded bg-slate-500/20 px-1.5 py-0.5 font-mono-tech text-[11px] text-cyan-300"
+                  >
+                    {tok.slice(1, -1)}
+                  </code>
+                );
+              }
+              return <Fragment key={tokIdx}>{tok}</Fragment>;
+            })}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
 
 export function RamezAIChat({ lang, onStartProjectWithContext }: RamezAIChatProps) {
   const [open, setOpen] = useState(false);
@@ -58,7 +98,7 @@ export function RamezAIChat({ lang, onStartProjectWithContext }: RamezAIChatProp
     const localMatch = answerFromRamezKnowledge(question, lang);
 
     const historyForApi = [...messages, userMsg]
-      .slice(-8)
+      .slice(-10)
       .map((m) => ({ role: m.role, content: m.content }));
 
     setMessages((prev) => [
@@ -104,7 +144,6 @@ export function RamezAIChat({ lang, onStartProjectWithContext }: RamezAIChatProp
         throw new Error('Empty stream');
       }
     } catch {
-      // Seamless local grounded fallback (e.g. during `vite` dev without serverless backend)
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId
@@ -131,7 +170,7 @@ export function RamezAIChat({ lang, onStartProjectWithContext }: RamezAIChatProp
 
   return (
     <>
-      {/* Floating AI Assistant Toggle Pill (bottom-right on LTR, bottom-left on RTL — above Back-to-Top) */}
+      {/* Floating AI Assistant Toggle Pill */}
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -157,7 +196,7 @@ export function RamezAIChat({ lang, onStartProjectWithContext }: RamezAIChatProp
       {open && (
         <div
           dir={isRtl ? 'rtl' : 'ltr'}
-          className={`glass-surface-strong fixed bottom-32 z-40 flex max-h-[72vh] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-3xl shadow-2xl sm:bottom-34 ${
+          className={`glass-surface-strong fixed bottom-32 z-40 flex max-h-[74vh] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-3xl shadow-2xl sm:bottom-34 ${
             isRtl ? 'left-4 sm:left-6' : 'right-4 sm:right-6'
           }`}
         >
@@ -169,30 +208,43 @@ export function RamezAIChat({ lang, onStartProjectWithContext }: RamezAIChatProp
               </div>
               <div>
                 <div
-                  className={`font-display text-sm font-bold ${
+                  className={`flex items-center gap-2 font-display text-sm font-bold ${
                     lang === 'ar' ? 'font-arabic' : ''
                   }`}
                   style={{ color: 'var(--text-heading)' }}
                 >
-                  {lang === 'ar' ? 'مساعد Ramez Pro الذكي' : 'Ramez Pro AI Concierge'}
+                  <span>{lang === 'ar' ? 'ذكاء Ramez Pro الفائق' : 'Ramez Pro AI Architect'}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[10px] text-emerald-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span>
                     {lang === 'ar'
-                      ? 'اسأل أي سؤال عن رامز أو فكرة مشروعك'
-                      : 'Ask anything about Ramez or your idea'}
+                      ? 'تحليل معماري دقيق · اسأل أي سؤال'
+                      : 'Deep Reasoning · Ask Anything'}
                   </span>
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="cursor-pointer rounded-xl p-1.5 text-slate-400 hover:bg-slate-500/15 hover:text-white"
-            >
-              <X className="h-4 w-4" />
-            </button>
+
+            <div className="flex items-center gap-1">
+              {messages.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setMessages([])}
+                  title={lang === 'ar' ? 'محادثة جديدة' : 'New chat'}
+                  className="cursor-pointer rounded-xl p-1.5 text-slate-400 hover:bg-slate-500/15 hover:text-white"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="cursor-pointer rounded-xl p-1.5 text-slate-400 hover:bg-slate-500/15 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           {/* Messages Stream */}
@@ -206,8 +258,8 @@ export function RamezAIChat({ lang, onStartProjectWithContext }: RamezAIChatProp
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   {lang === 'ar'
-                    ? 'مرحباً! أنا المساعد الذكي الخاص برامز (طالب سنة رابعة MIS بالجامعة العربية الأمريكية – جنين). اسألني أي سؤال عن قدرات رامز، مشاريعه المدعومة بالذكاء الاصطناعي (65%–85%)، أمان الأنظمة، أو اطرح فكرة مشروعك لأخبرك كيف يمكنه تنفيذها بأقل التكاليف.'
-                    : 'Hi! I am Ramez’s AI assistant (4th-year MIS student at AAUP Jenin). Ask me anything about Ramez, his 65%–85% AI-assisted workflow & strong security, learning AI web building together, or describe your project idea to see if Ramez can build it!'}
+                    ? 'أهلاً بك! أنا المستشار الذكي لاستوديو Ramez Pro. اسألني أي سؤال في العالم — سواء عن خلفية رامز، إمكانية بناء مشروعك الخاص وهيكليته وأمانه، أو كيف تتعلّم بناء المواقع بالذكاء الاصطناعي سوياً بأقل التكاليف.'
+                    : 'Welcome! I am Ramez Pro’s AI Architect. Ask me any question — about Ramez’s background, whether he can engineer & secure your project idea, or how to learn AI web creation together at the lowest cost.'}
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -249,18 +301,20 @@ export function RamezAIChat({ lang, onStartProjectWithContext }: RamezAIChatProp
                   </div>
 
                   <div
-                    className={`max-w-[82%] space-y-2 rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
+                    className={`max-w-[84%] space-y-2 rounded-2xl px-3.5 py-2.5 text-xs ${
                       lang === 'ar' ? 'font-arabic' : ''
                     } ${
                       msg.role === 'user'
-                        ? 'bg-cyan-500/20 text-slate-100 border border-cyan-400/30'
+                        ? 'border border-cyan-400/30 bg-cyan-500/20 text-slate-100'
                         : 'border border-slate-500/20 bg-slate-500/10'
                     }`}
                     style={{ color: msg.role === 'user' ? undefined : 'var(--text-primary)' }}
                   >
-                    {msg.content || (
+                    {msg.content ? (
+                      <FormattedMessageText text={msg.content} />
+                    ) : (
                       <span className="inline-flex items-center gap-1 font-mono-tech text-[11px] text-cyan-400 animate-pulse">
-                        {lang === 'ar' ? 'يفكر...' : 'Thinking...'}
+                        {lang === 'ar' ? 'يحلّل بعمق...' : 'Reasoning...'}
                       </span>
                     )}
 
@@ -296,8 +350,8 @@ export function RamezAIChat({ lang, onStartProjectWithContext }: RamezAIChatProp
               onChange={(e) => setInput(e.target.value)}
               placeholder={
                 lang === 'ar'
-                  ? 'اسأل أي سؤال أو اشرح فكرة مشروعك...'
-                  : 'Ask anything or describe your project...'
+                  ? 'اسأل أي سؤال في الدنيا أو اشرح فكرتك...'
+                  : 'Ask any question or describe your idea...'
               }
               className={`glass-input flex-1 rounded-xl px-3.5 py-2.5 text-xs ${
                 lang === 'ar' ? 'font-arabic' : ''

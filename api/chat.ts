@@ -42,10 +42,10 @@ export async function POST(request: Request): Promise<Response> {
           typeof m?.content === 'string' &&
           m.content.trim().length > 0,
       )
-      .slice(-10)
+      .slice(-12)
       .map((m) => ({
         role: m.role,
-        content: m.content.trim().slice(0, 1200),
+        content: m.content.trim().slice(0, 1500),
       }));
 
     if (sanitizedMessages.length === 0) {
@@ -67,14 +67,21 @@ export async function POST(request: Request): Promise<Response> {
       return streamStaticText(local.reply);
     }
 
-    const modelId = process?.env?.AI_GATEWAY_MODEL || 'google/gemini-3-flash';
+    // Verified live frontier model ID from https://ai-gateway.vercel.sh/v1/models
+    const modelId = process?.env?.AI_GATEWAY_MODEL || 'openai/gpt-6.3-astra';
 
     const result = streamText({
       model: modelId,
       instructions: RAMEZ_SYSTEM_PROMPT,
       messages: sanitizedMessages,
-      maxOutputTokens: 700,
-      temperature: 0.45,
+      maxOutputTokens: 1400,
+      temperature: 0.35,
+      providerOptions: {
+        gateway: {
+          models: ['google/gemini-4-hydrogen', 'anthropic/claude-opus-5.5'],
+          caching: 'auto',
+        },
+      },
     });
 
     const textStream = toTextStream({

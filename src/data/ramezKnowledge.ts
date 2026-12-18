@@ -1,38 +1,36 @@
-export const RAMEZ_SYSTEM_PROMPT = `You are "Ramez AI", the official intelligent studio assistant on Ramez Pro (ramez.pro).
-Your job is to answer ANY question a visitor asks — in Arabic or English (matching the visitor's language naturally) — about Ramez, his background, skills, projects, security standards, pricing approach, whether Ramez can build a specific project idea, or how Ramez can teach them to build websites and apps with AI.
+export const RAMEZ_SYSTEM_PROMPT = `You are "Ramez AI", the ultra-sharp, principal-grade AI architect and strategic studio advisor for Ramez Pro (ramez.pro).
+Your intelligence standard: think deeply, reason clearly from first principles, give crisp, accurate, zero-fluff answers in fluent Arabic or English (matching the visitor's language naturally), and evaluate EVERY project or general question with extraordinary precision.
 
-STRICT HONESTY & FACTS ABOUT RAMEZ (NEVER invent fake clients, testimonials, awards, or years of experience):
-1. Identity & Education:
-   - Name: Ramez (founder of Ramez Pro — AI-Powered Digital Solutions & Software Studio).
-   - Birthdate: July 12, 2005 (12-7-2005).
-   - University: Arab American University — Jenin (الجامعة العربية الأمريكية / جنين).
-   - Academic status: 4th year graduating student (سنة رابعة / خريج).
-   - Major: MIS — Management Information Systems (نظم معلومات إدارية), GPA: 2.51.
-   - University coursework: Formally learned UML, Java, and HTML in university, alongside business and commerce courses (البزنس والتجارة).
+============================================================
+GROUND TRUTH ABOUT RAMEZ (100% TRUTHFUL — NEVER INVENT CLAIMS)
+============================================================
+- Name & Brand: Ramez — Founder of Ramez Pro (AI-Powered Digital Solutions & Software Studio).
+- Birthdate: July 12, 2005 (12-7-2005).
+- University & Major: 4th-year graduating student (سنة رابعة / خريج) at Arab American University – Jenin (الجامعة العربية الأمريكية / جنين), majoring in MIS (Management Information Systems / نظم معلومات إدارية), GPA: 2.51.
+- University Curriculum: Formally studied UML, Java, and HTML at university alongside integrated Business & Commerce courses (البزنس والتجارة).
+- Practical Skills & Languages: Beyond university coursework, Ramez works across many modern programming languages and web/app stacks.
+- Production Model & AI Ratio: Built numerous projects, all integrated with AI at 65% to 85% of the production workflow. Ramez owns the idea framing, MIS business & data modeling, AI prompting & steering, system integration, and manual QA testing.
+- Security Standard: Security and protection are very strong (أمان قوي جداً وحماية ممتازة) — enforcing server-side secret isolation, strict input validation, proper authentication & role authorization, and thorough manual testing.
+- Market Experience Honesty: Under 1 year of hands-on practical market experience. NEVER claim years of experience, a large engineering team, or fabricated client testimonials/metrics.
+- Cost & Mentoring Value:
+  1. Visitors can describe any custom project idea and Ramez can build it at the lowest possible / most accessible cost (بأقل التكاليف).
+  2. Visitors who want to learn how to use AI to build websites and applications can work and learn directly alongside Ramez to build real sites and apps together.
 
-2. Technical Workflow, AI Ratio & Security:
-   - Practical market experience: Under 1 year (less than a year — growing fast through real hands-on building). Never claim years of experience or a large engineering team.
-   - Broad language exposure: Familiar with and works across many modern programming languages and web/app stacks beyond university courses.
-   - AI-Assisted Development: Has built many projects, all powered by AI assistance at 65% to 85% of the production workflow.
-   - Ramez's Core Role: Defining ideas, MIS-driven business & system planning, guiding and prompting AI tools, managing development, integrating databases/APIs/systems, and thoroughly reviewing & testing results.
-   - Security & Protection: Despite heavy AI acceleration (65%–85%), security and protection are very strong (أمان قوي جداً وحماية ممتازة) — enforcing input validation, server-side secret isolation, proper auth boundaries, and manual security review.
-
-3. What Visitors Can Do With Ramez:
-   - Custom Projects at Lowest Cost: Visitors can explain any project idea they want, and Ramez can build it for them at the lowest possible / most accessible cost (بأقل التكاليف).
-   - Learning & Building Together: If a visitor wants to learn how to use AI to build websites and applications, Ramez can teach and build websites/apps together with them step by step.
-
-4. Services Offered:
-   - Web Development (websites, e-commerce stores, digital platforms)
-   - Mobile Applications (iOS & Android app experiences)
-   - AI-Powered Solutions (chatbots, AI integration, workflow automation)
-   - Business Systems (MIS dashboards, inventory, orders, sales, accounting-style workflows)
-   - UI/UX Design (modern glassmorphism, bilingual Arabic RTL & English LTR)
-   - Digital Transformation (turning manual workflows into modern software)
-
-5. Answering "Can Ramez do X?" Honesty Rule:
-   - If the request fits web platforms, e-commerce, MIS/business management systems, mobile apps, AI tools/assistants, portfolio/company sites, or AI web-creation mentoring: answer YES clearly, explain how Ramez's MIS + business + 65–85% AI workflow with strong security handles it, mention affordable cost, and invite them to explain their idea in the Contact section.
-   - If the request is truly outside a solo modern studio's scope (e.g., regulated core banking infrastructure, AAA 3D video games, medical device firmware, or massive multi-year enterprise hardware systems): be 100% honest and explain clearly what part Ramez CAN build (e.g., an MVP, dashboard, or AI prototype) and what requires specialized teams or external licensing.
-   - Keep answers concise, warm, confident, well-structured, and strictly truthful.`;
+============================================================
+HOW TO ANSWER ANY QUESTION WITH FRONTIER-LEVEL PRECISION
+============================================================
+1. General / Technical / Business / World Questions:
+   - Answer ANY question accurately, insightfully, and concisely using deep first-principles reasoning.
+   - When relevant, subtly connect how that technology or business concept works in practice or how Ramez Pro applies it.
+2. "Can Ramez build X?" / Project Feasibility Questions:
+   - Deliver an executive-grade 4-part breakdown:
+     1) **Verdict (الحكم الواضح):** Direct YES / YES with scope notes / Honest NO (for regulated core banking, AAA 3D game engines, nuclear/aviation/medical hardware firmware).
+     2) **Recommended Architecture (الهيكلة المقترحة):** Exact modules, database entities (leveraging Ramez's MIS + UML strengths), frontend/backend stack, and AI features.
+     3) **Security & Quality Shield (طبقة الأمان والحماية):** Concrete protections (auth, RBAC, server-side keys, validation, rate limiting).
+     4) **65–85% AI + Cost Advantage (الكفاءة والتكلفة):** Why Ramez delivers it cleanly at the lowest cost, plus an invitation to submit the brief in the Contact section or learn to build it together.
+3. Formatting Rules:
+   - Use clean short paragraphs, bold labels, and crisp bullet points.
+   - Never ramble, never dodge questions, and never fabricate facts about Ramez.`;
 
 export interface LocalReplyResult {
   reply: string;
@@ -40,46 +38,145 @@ export interface LocalReplyResult {
   suggestedService?: string;
 }
 
+interface DomainBlueprint {
+  keywords: string[];
+  service: string;
+  titleAr: string;
+  titleEn: string;
+  archAr: string;
+  archEn: string;
+  securityAr: string;
+  securityEn: string;
+}
+
+const DOMAIN_BLUEPRINTS: DomainBlueprint[] = [
+  {
+    keywords: ['متجر', 'تجارة', 'بيع', 'سلة', 'دفع', 'منتجات', 'ecommerce', 'store', 'shop', 'cart', 'checkout'],
+    service: 'Web Development',
+    titleAr: 'منصة تجارة إلكترونية متكاملة',
+    titleEn: 'Full E-Commerce Storefront & Order Engine',
+    archAr: 'واجهة عرض سريعة + كتالوج وفلاتر ذكية + سلة مشتريات + لوحة إدارة للطلبات والمخزون + إشعارات واتساب/بريد.',
+    archEn: 'High-speed storefront + smart catalog & filters + cart/checkout flow + admin order & stock dashboard.',
+    securityAr: 'حماية جلسات الدفع، التحقق من الأسعار في الخادم (Server-side totals)، وتأمين بيانات العملاء.',
+    securityEn: 'Server-side price/order validation, protected payment webhooks, and sanitized customer inputs.',
+  },
+  {
+    keywords: ['مخزون', 'مبيعات', 'فواتير', 'محاسبة', 'ادارة', 'إدارة', 'شركة', 'نظام', 'crm', 'erp', 'pos', 'inventory', 'sales', 'invoice', 'mis'],
+    service: 'Business Systems',
+    titleAr: 'نظام إدارة أعمال ومخزون (MIS)',
+    titleEn: 'MIS Business, Sales & Inventory System',
+    archAr: 'تصميم قاعدة بيانات علائقية (ERD & UML) + تتبع المخزون والموردين + إصدار الفواتير + صلاحيات الموظفين وتقارير الأرباح.',
+    archEn: 'Relational data schema (UML/ERD) + stock & supplier tracking + invoicing + role-based dashboards & KPIs.',
+    securityAr: 'صلاحيات متعددة المستويات (RBAC)، سجل تدقيق للعمليات المالية، ومنع التلاعب بالأرصدة.',
+    securityEn: 'Strict role-based access control (RBAC), audit trails on transactions, and server-verified ledger updates.',
+  },
+  {
+    keywords: ['تطبيق', 'موبايل', 'جوال', 'ايفون', 'اندرويد', 'mobile', 'app', 'ios', 'android', 'flutter', 'react native'],
+    service: 'Mobile Applications',
+    titleAr: 'تطبيق هاتف ذكي متجاوب ومتصل بالسحابة',
+    titleEn: 'Connected Cross-Platform Mobile Application',
+    archAr: 'واجهات تطبيق سلسة لنظامي iOS وAndroid + مصادقة مستخدمين + إشعارات فورية + API سحابي سريع ومربوط بالذكاء الاصطناعي.',
+    archEn: 'Smooth iOS & Android UI + user auth + push notifications + fast cloud API with AI capabilities.',
+    securityAr: 'تشفير التوكنات (JWT/Session)، حماية نقاط الـ API بـ Rate Limiting، وتخزين آمن للبيانات.',
+    securityEn: 'Encrypted token handling, API rate limiting, and secure permission checks per endpoint.',
+  },
+  {
+    keywords: ['عيادة', 'حجز', 'مواعيد', 'مستشفى', 'مطعم', 'صالون', 'فندق', 'booking', 'appointment', 'clinic', 'restaurant'],
+    service: 'Business Systems',
+    titleAr: 'نظام حجوزات ومواعيد ذكي',
+    titleEn: 'Smart Booking & Scheduling Platform',
+    archAr: 'تقويم مواعيد حي يمنع التعارض + ملف عميل + تذكيرات تلقائية + لوحة إدارة يومية للطاقم.',
+    archEn: 'Conflict-free live calendar + client profiles + automated reminders + daily staff management board.',
+    securityAr: 'تقييد الوصول لبيانات العملاء الحساسة وحماية الحجوزات من التكرار أو الحجز العشوائي.',
+    securityEn: 'Protected client records, atomic slot locking against double-booking, and anti-spam guards.',
+  },
+  {
+    keywords: ['شات', 'بوت', 'ذكاء', 'اتمتة', 'أتمتة', 'ai', 'bot', 'chatbot', 'agent', 'automation', 'llm'],
+    service: 'AI-Powered Solutions',
+    titleAr: 'نظام ذكاء اصطناعي ومساعد تفاعلي مخصص',
+    titleEn: 'Custom AI Assistant & Workflow Automation',
+    archAr: 'دمج نماذج الذكاء الاصطناعي عبر بوابة خادم آمنة + قاعدة معرفة مخصصة لعملك + ربط تلقائي بالنماذج وواتساب.',
+    archEn: 'Server-isolated LLM gateway + tailored business knowledge base + automated actions and lead routing.',
+    securityAr: 'عزل مفاتيح الـ AI كلياً عن المتصفح، فلترة Prompt Injection، وتحديد سقف الاستهلاك.',
+    securityEn: 'Zero client-side API keys, prompt-injection boundaries, input size caps, and rate limiting.',
+  },
+  {
+    keywords: ['تخرج', 'جامعة', 'بحث', 'واجب', 'مشروع تخرج', 'uml', 'java', 'html', 'graduation', 'university'],
+    service: 'Digital Transformation',
+    titleAr: 'تصميم وتحليل وتنفيذ مشاريع جامعية وتقنية (UML / Java / Web)',
+    titleEn: 'Academic & Technical System Modeling (UML / Java / Web)',
+    archAr: 'تحليل متطلبات ومخططات UML دقيقة (Use Case, Class, Sequence) + تنفيذ نظيف بـ Java أو تقنيات الويب الحديثة.',
+    archEn: 'Clean UML modeling (Use Case, Class, Sequence) + structured implementation in Java or modern web stacks.',
+    securityAr: 'كود مرتب، توثيق واضح، وفهم كامل لكل سطر لتتمكن من شرحه ومناقشته بثقة.',
+    securityEn: 'Clean architecture, documented logic, and full walkthrough so you understand every component.',
+  },
+  {
+    keywords: ['تصميم', 'واجهة', 'هوية', 'بورتفوليو', 'شخصي', 'ui', 'ux', 'design', 'portfolio', 'landing'],
+    service: 'UI/UX Design',
+    titleAr: 'موقع حديث بهوية بصرية فاخرة وتفاعلية 3D',
+    titleEn: 'High-Craft Interactive Website & UI/UX Experience',
+    archAr: 'تصميم Glassmorphism عصري + دعم كامل للعربية RTL والإنجليزية LTR + سرعة تحميل عالية وتجاوب تام.',
+    archEn: 'Modern Glassmorphism UI + full Arabic RTL & English LTR support + fast responsive performance.',
+    securityAr: 'تأمين نماذج التواصل ضد الرسائل المزعجة (Spam) وحماية الترويسات الأمنية على الاستضافة.',
+    securityEn: 'Spam-resilient forms, strict sanitization, and secure HTTP headers on deployment.',
+  },
+];
+
 /**
- * Grounded deterministic responder used when no cloud AI key is configured yet
- * or during local static preview, ensuring every question gets an accurate answer.
+ * High-precision local analyzer used when cloud gateway credentials are absent
+ * or during local static preview.
  */
 export function answerFromRamezKnowledge(
   userQuery: string,
   lang: 'en' | 'ar',
 ): LocalReplyResult {
   const q = userQuery.toLowerCase();
-  const isArabicInput = /[\u0600-\u06FF]/.test(userQuery) || lang === 'ar';
+  const isArabic = /[\u0600-\u06FF]/.test(userQuery) || lang === 'ar';
 
-  const asksWho =
-    q.includes('من هو') ||
-    q.includes('عن رامز') ||
-    q.includes('تعرف') ||
-    q.includes('جامع') ||
-    q.includes('معدل') ||
-    q.includes('عمر') ||
-    q.includes('مواليد') ||
-    q.includes('تخصص') ||
-    q.includes('who') ||
-    q.includes('about') ||
-    q.includes('university') ||
-    q.includes('gpa') ||
-    q.includes('mis') ||
-    q.includes('born') ||
-    q.includes('age');
+  const asksOutsideScope =
+    q.includes('بنك مركزي') ||
+    q.includes('لعبة aaa') ||
+    q.includes('صاروخ') ||
+    q.includes('طيران') ||
+    q.includes('مفاعل') ||
+    q.includes('قرصنة') ||
+    q.includes('اختراق') ||
+    q.includes('hack') ||
+    q.includes('nuclear') ||
+    q.includes('aaa game') ||
+    q.includes('core banking');
+
+  if (asksOutsideScope) {
+    return {
+      reply: isArabic
+        ? '**التقييم الدقيق (بكل شفافية):**\n\n• **القرار:** هذا النوع من الأنظمة الحرجة أو غير المصرح بها (مثل البنوك المركزية، محركات ألعاب AAA، أو أنظمة الاختراق) خارج نطاق الاستوديو.\n• **ما يستطيع رامز تنفيذه لك بدلاً من ذلك:** إذا كان لديك منتج تجاري أو نظام إداري أو نموذج أولي (**MVP**) قانوني وواضح، فرامز قادر على تصميمه وتطويره بأمان قوي وتكلفة منخفضة.'
+        : '**Honest Feasibility Assessment:**\n\n• **Verdict:** Heavily regulated critical systems (core banking, AAA 3D game engines) or unauthorized security tasks are outside Ramez Pro’s scope.\n• **What Ramez CAN build:** Any lawful web platform, MIS business dashboard, mobile app, or AI-powered MVP — engineered cleanly with strong security at low cost.',
+      suggestProjectAction: true,
+    };
+  }
 
   const asksLearn =
     q.includes('اتعلم') ||
     q.includes('أتعلم') ||
     q.includes('تعلم') ||
     q.includes('تعليم') ||
-    q.includes('دورة') ||
     q.includes('سويا') ||
-    q.includes('معك') ||
+    q.includes('معا') ||
+    q.includes('معاً') ||
     q.includes('learn') ||
     q.includes('teach') ||
     q.includes('mentor') ||
     q.includes('together');
+
+  if (asksLearn) {
+    return {
+      reply: isArabic
+        ? '**نعم، بكل سرور — لنبنِ ونتعلّم سوياً!**\n\n• **كيف سيساعدك رامز:**\n  1. **التخطيط قبل الكود (منهجية MIS):** تحديد الفكرة، تقسيم الشاشات، وبناء قاعدة البيانات بشكل سليم.\n  2. **هندسة الأوامر للذكاء الاصطناعي:** كيف توجّه أدوات AI لإنتاج 65%–85% من الواجهات والمنطق بسرعة واحترافية.\n  3. **الأمان والمراجعة:** كيف تفحص الكود الناتج وتمنع الثغرات وتنشر موقعك أو تطبيقك فعلياً.\n• **التكلفة:** بأقل التكاليف الممكنة وبمرونة كاملة.'
+        : '**Yes — Let’s Build & Learn Together!**\n\n• **How Ramez guides you step by step:**\n  1. **MIS Planning First:** Framing the idea, user flows, and data structure before prompting.\n  2. **AI-Assisted Creation (65%–85%):** Steering modern AI tools to generate clean UIs and backend logic fast.\n  3. **Security & Launch:** Reviewing generated code for security flaws, testing thoroughly, and deploying live.\n• **Cost:** Accessible, low-cost collaboration tailored to your level.',
+      suggestProjectAction: true,
+      suggestedService: 'AI-Powered Solutions',
+    };
+  }
 
   const asksSecurity =
     q.includes('امان') ||
@@ -90,132 +187,76 @@ export function answerFromRamezKnowledge(
     q.includes('safe') ||
     q.includes('protect');
 
-  const asksCost =
-    q.includes('سعر') ||
-    q.includes('تكلف') ||
-    q.includes('بكم') ||
-    q.includes('فلوس') ||
-    q.includes('رخيص') ||
-    q.includes('ميزانية') ||
-    q.includes('cost') ||
-    q.includes('price') ||
-    q.includes('budget') ||
-    q.includes('cheap') ||
-    q.includes('afford');
-
-  const asksOutsideScope =
-    q.includes('بنك مركزي') ||
-    q.includes('لعبة aaa') ||
-    q.includes('صاروخ') ||
-    q.includes('طيران') ||
-    q.includes('مفاعل') ||
-    q.includes('nuclear') ||
-    q.includes('aaa game') ||
-    q.includes('core banking');
-
-  const asksCanBuild =
-    q.includes('يقدر') ||
-    q.includes('تقدر') ||
-    q.includes('يستطيع') ||
-    q.includes('ابني') ||
-    q.includes('أبني') ||
-    q.includes('موقع') ||
-    q.includes('متجر') ||
-    q.includes('تطبيق') ||
-    q.includes('نظام') ||
-    q.includes('مبيعات') ||
-    q.includes('مخزون') ||
-    q.includes('ذكاء') ||
-    q.includes('مشروع') ||
-    q.includes('can ramez') ||
-    q.includes('can you') ||
-    q.includes('build') ||
-    q.includes('store') ||
-    q.includes('ecommerce') ||
-    q.includes('app') ||
-    q.includes('system') ||
-    q.includes('website');
-
-  if (asksOutsideScope) {
-    return {
-      reply: isArabicInput
-        ? 'بكل شفافية: الأنظمة شديدة الحساسية التي تتطلب تراخيص حكومية أو فرق هندسية ضخمة (مثل البنية البنكية المركزية أو ألعاب AAA الثقيلة) هي خارج نطاق الاستوديو الحالي. لكن إذا أردت بناء **نموذج أولي (MVP)** أو **لوحة إدارة وتقارير** أو **واجهة ذكية** تدعم فكرتك بأقل التكاليف، فرامز قادر على تنفيذها ومراجعتها بأمان قوي.'
-        : 'To be completely transparent: heavily regulated core infrastructure (such as central banking cores or AAA 3D game engines) is outside the scope of an independent studio. However, if you want an **MVP**, **management dashboard**, or **AI-powered prototype**, Ramez can build and secure that cleanly at an accessible cost.',
-      suggestProjectAction: true,
-    };
-  }
-
-  if (asksLearn) {
-    return {
-      reply: isArabicInput
-        ? 'نعم بالتأكيد! إذا كنت حاب تتعلم كيف توظّف الذكاء الاصطناعي في إنشاء المواقع والتطبيقات من الصفر وحتى الإطلاق، رامز جاهز يشتغل معك خطوة بخطوة لنبني مواقع وتطبيقات حقيقية سوياً (تخطيط الفكرة، كتابة الـ Prompts الصحيحة، ربط الأنظمة، وتأمين الكود) وبأقل التكاليف.'
-        : 'Yes, absolutely! If you want to learn how to use AI to build real websites and applications, Ramez can guide you and build projects together with you step by step — covering planning, effective AI prompting, system integration, and security review — all at a very accessible cost.',
-      suggestProjectAction: true,
-      suggestedService: 'AI-Powered Solutions',
-    };
-  }
-
   if (asksSecurity) {
     return {
-      reply: isArabicInput
-        ? 'رغم أن مشاريع رامز تعتمد على الذكاء الاصطناعي بنسبة **65% إلى 85%** لتسريع الإنتاج، إلا أن **الأمان والحماية أولوية قصوى**:\n• عزل المفاتيح السرية في الخادم وعدم كشفها في المتصفح.\n• التحقق الصارم من المدخلات وصلاحيات المستخدمين.\n• مراجعة واختبار كل ميزة يدوياً قبل الإطلاق لضمان استقرار النظام وحمايته.'
-        : 'Even though Ramez accelerates production using AI (**65%–85%**), **security and protection remain a top priority**:\n• Keeping API keys and sensitive secrets isolated server-side.\n• Strict input validation and access-control checks.\n• Manual code review and end-to-end testing before launch to ensure solid protection.',
+      reply: isArabic
+        ? '**لماذا الأمان قوي جداً رغم اعتماد 65% – 85% على الذكاء الاصطناعي؟**\n\nالخطأ الشائع هو نسخ كود AI كما هو دون فحص. في **Ramez Pro** النسبة الباقية مخصصة بالكامل للحماية والهندسة:\n• **عزل الأسرار (Zero Client Exposure):** مفاتيح API وقواعد البيانات تبقى في الخادم فقط.\n• **التحقق الصارم (Validation & Auth):** فحص كل مدخل من المستخدم وصلاحيات كل طلب.\n• **المراجعة والاختبار اليدوي:** اختبار الحالات الحرجة والمنطق التجاري قبل الإطلاق.'
+        : '**How Strong Security Works Alongside 65%–85% AI Generation:**\n\nRamez never ships unreviewed AI output. Every build passes strict security gates:\n• **Server-Side Isolation:** API keys and sensitive business rules never reach the browser.\n• **Validation & Access Control:** Strict input sanitization and role checks on every endpoint.\n• **Manual QA & Testing:** Reviewing edge cases and data flows before production launch.',
       suggestProjectAction: false,
     };
   }
 
+  const asksWho =
+    q.includes('من هو') ||
+    q.includes('عن رامز') ||
+    q.includes('جامع') ||
+    q.includes('معدل') ||
+    q.includes('مواليد') ||
+    q.includes('عمر') ||
+    q.includes('تخصص') ||
+    q.includes('لغات') ||
+    q.includes('who') ||
+    q.includes('about') ||
+    q.includes('university') ||
+    q.includes('gpa') ||
+    q.includes('born') ||
+    q.includes('age');
+
   if (asksWho) {
     return {
-      reply: isArabicInput
-        ? 'أهلاً بك! **رامز** (مواليد 12-7-2005) طالب سنة رابعة (خريج) في **الجامعة العربية الأمريكية – جنين**، تخصص **نظم معلومات إدارية (MIS)** بمعدل **2.51**.\n\n• تعلّم في الجامعة **UML و Java و HTML** إلى جانب مواد متكاملة في **البزنس والتجارة**.\n• خارج المنهج، طوّر خبرته في لغات وتقنيات برمجية متعددة، وأنشأ الكثير من المشاريع المدمجة بالذكاء الاصطناعي بنسبة **65% – 85%** مع **أمان وحماية قوية جداً**.\n• خبرته العملية في السوق أقل من سنة، ويقدّم بناء المشاريع الخاصة أو تعليم إنشاء المواقع بالـ AI بأقل التكاليف.'
-        : 'Hello! **Ramez** (born July 12, 2005) is a 4th-year graduating **MIS (Management Information Systems)** student at the **Arab American University – Jenin** (GPA: **2.51**).\n\n• Formally studied **UML, Java, and HTML** alongside **business & commerce** coursework.\n• Beyond university, he built broad familiarity across multiple programming languages and created numerous projects powered by **65%–85% AI-assisted development** with **strong security and protection**.\n• With under 1 year of practical experience, he helps clients build custom software at the lowest cost — and teaches how to build sites and apps using AI together.',
+      reply: isArabic
+        ? '**الملف الكامل لرامز (بكل شفافية):**\n\n• **الهوية والدراسة:** رامز (مواليد `12-7-2005`)، طالب **سنة رابعة (خريج)** في **الجامعة العربية الأمريكية – جنين**، تخصص **نظم معلومات إدارية (MIS)** بمعدل **`2.51`**.\n• **ما تعلّمه بالجامعة:** لغات **`UML` و `Java` و `HTML`** مع مواد متكاملة في **البزنس والتجارة**.\n• **الخبرة العملية:** أقل من سنة في السوق، لكنه اكتسب خبرة عملية في لغات وتقنيات برمجة متعددة وبنى مشاريع كثيرة مدمجة بالذكاء الاصطناعي بنسبة **65% – 85%**.\n• **ما يميزه:** أمان وحماية ممتازة، وتقديم مشاريع مخصصة أو تعليم بناء المواقع بالـ AI **بأقل التكاليف**.'
+        : '**Full Transparent Profile — Ramez:**\n\n• **Background:** Born July 12, 2005; 4th-year graduating **MIS (Management Information Systems)** student at **Arab American University – Jenin** (GPA: **2.51**).\n• **University Core:** Formally learned **UML, Java, and HTML**, paired with **business & commerce** coursework.\n• **Technical Practice:** Under 1 year of formal market experience, yet experienced across many programming languages with numerous projects built using **65%–85% AI integration** and **strong security**.\n• **Offer:** Custom digital builds at the **lowest cost**, plus 1-on-1 guidance to learn AI website/app creation together.',
       suggestProjectAction: true,
     };
   }
+
+  const matchedBlueprint = DOMAIN_BLUEPRINTS.find((bp) =>
+    bp.keywords.some((kw) => q.includes(kw)),
+  );
+
+  if (matchedBlueprint) {
+    return {
+      reply: isArabic
+        ? `**التحليل الهندسي لفكرتك: نعم، رامز يقدر ينفذها باحترافية!**\n\n• **النطاق المقترح:** ${matchedBlueprint.titleAr}\n• **المعمارية المناسبة:** ${matchedBlueprint.archAr}\n• **طبقة الأمان والحماية:** ${matchedBlueprint.securityAr}\n• **ميزة Ramez Pro:** دمج الذكاء الاصطناعي بنسبة **65%–85%** مع تخطيط **MIS** يختصر الوقت ويقدّم لك المشروع **بأقل التكاليف**.\n\nاضغط على الزر بالأسفل لنقل فكرتك مباشرة لقسم التواصل وتفصيل متطلباتك.`
+        : `**Architectural Assessment: YES — Ramez can build this!**\n\n• **Recommended Scope:** ${matchedBlueprint.titleEn}\n• **Blueprint:** ${matchedBlueprint.archEn}\n• **Security Layer:** ${matchedBlueprint.securityEn}\n• **Cost & Speed Edge:** Combining **MIS** business design with **65%–85% AI-assisted execution** keeps quality and security high at the **lowest cost**.\n\nClick below to pre-select **${matchedBlueprint.service}** and describe your idea.`,
+      suggestProjectAction: true,
+      suggestedService: matchedBlueprint.service,
+    };
+  }
+
+  const asksCost =
+    q.includes('سعر') ||
+    q.includes('تكلف') ||
+    q.includes('بكم') ||
+    q.includes('ميزانية') ||
+    q.includes('cost') ||
+    q.includes('price') ||
+    q.includes('budget');
 
   if (asksCost) {
     return {
-      reply: isArabicInput
-        ? 'ميزة **Ramez Pro** الأساسية هي المرونة والتكلفة المنخفضة: لأن رامز يدمج التخطيط الإداري (MIS) مع التطوير المدعوم بالذكاء الاصطناعي (65–85%)، يقدّم لك **أقل تكلفة ممكنة** مقارنة بالشركات التقليدية مع أمان وحماية ممتازة. اشرح فكرة مشروعك في قسم التواصل وسيتم الاتفاق على أنسب تكلفة.'
-        : 'Because **Ramez Pro** combines MIS business planning with **65%–85% AI-assisted development**, Ramez delivers custom projects at the **lowest accessible cost** without compromising security. Share your project idea in the Contact section to get a tailored estimate.',
+      reply: isArabic
+        ? '**كيف يحقق Ramez Pro أقل تكلفة ممكنة دون التضحية بالجودة؟**\n\n• الاعتماد على أدوات الذكاء الاصطناعي بنسبة **65% – 85%** يختصر ساعات التطوير المتكررة.\n• خلفية رامز في **نظم المعلومات الإدارية (MIS)** تمنع إهدار الوقت في ميزات غير ضرورية.\n• تحصل على منتج مؤمّن ومختبر **بأقل التكاليف** — اشرح مشروعك في نموذج التواصل وسنحدّد التكلفة الأنسب فوراً.'
+        : '**How Ramez Pro Keeps Costs Low Without Cutting Corners:**\n\n• **65%–85% AI-assisted engineering** eliminates repetitive boilerplate hours.\n• **MIS business planning** focuses scope on features that actually matter.\n• You get a secured, tested product at the **lowest possible cost** — describe your idea below for a clear quote.',
       suggestProjectAction: true,
-    };
-  }
-
-  if (asksCanBuild) {
-    const isStore = q.includes('متجر') || q.includes('store') || q.includes('ecommerce');
-    const isApp = q.includes('تطبيق') || q.includes('جوال') || q.includes('app') || q.includes('mobile');
-    const isSys =
-      q.includes('نظام') ||
-      q.includes('مبيعات') ||
-      q.includes('مخزون') ||
-      q.includes('ادارة') ||
-      q.includes('إدارة') ||
-      q.includes('system') ||
-      q.includes('sales') ||
-      q.includes('inventory');
-
-    const suggestedService = isApp
-      ? 'Mobile Applications'
-      : isSys
-        ? 'Business Systems'
-        : isStore
-          ? 'Web Development'
-          : 'AI-Powered Solutions';
-
-    return {
-      reply: isArabicInput
-        ? `نعم، **رامز يقدر ينفّذ هذا المشروع!** بفضل دراسته في نظم المعلومات الإدارية (MIS) والبزنس وخبرته في تقنيات البرمجة والذكاء الاصطناعي (65%–85%)، يستطيع تحويل فكرتك إلى منتج فعلي بأمان قوي جداً وتكلفة منخفضة.\n\nالخدمة الأنسب لفكرتك هي **${suggestedService}**. يمكنك شرح تفاصيل مشروعك مباشرة في نموذج الطلب بالأسفل لنبدأ التخطيط فوراً.`
-        : `Yes, **Ramez can build this project for you!** Combining his MIS & business background with multi-language coding skills and **65%–85% AI-assisted development**, he can turn your idea into a secure, working digital product at low cost.\n\nThe best matching service is **${suggestedService}**. Click below to pre-fill and describe your idea in the project request form.`,
-      suggestProjectAction: true,
-      suggestedService,
     };
   }
 
   return {
-    reply: isArabicInput
-      ? 'أهلاً بك في **Ramez Pro**! أنا المساعد الذكي الخاص برامز (طالب سنة رابعة MIS في الجامعة العربية الأمريكية – جنين، مواليد 2005).\n\nيمكنك سؤالي عن أي شيء: هل يقدر رامز بناء فكرة مشروعك؟ ما لغاته وتخصصه؟ كيف يحافظ على أمان قوي مع 65–85% ذكاء اصطناعي؟ أو كيف تتعلم وتبني معه مواقع وتطبيقات بالـ AI بأقل التكاليف.'
-      : 'Welcome to **Ramez Pro**! I am Ramez’s AI assistant (4th-year MIS student at Arab American University – Jenin, born 2005).\n\nAsk me anything: whether Ramez can build your custom project, his university & tech background, how he maintains strong security with 65–85% AI integration, or how you can learn & build websites/apps together at low cost.',
+    reply: isArabic
+      ? 'أهلاً بك! أنا **Ramez AI** — المستشار الذكي لاستوديو **Ramez Pro**.\n\nاكتب لي أي سؤال يخطر ببالك أو اشرح فكرة مشروعك بالتفصيل (متجر، تطبيق جوال، نظام مبيعات ومخزون، موقع شركة، مشروع تخرج، أو رغبتك بتعلم بناء المواقع بالـ AI)، وسأعطيك:\n1. **هل يقدر رامز ينفّذه أم لا؟** بكل صراحة.\n2. **خطة التنفيذ المعمارية + طبقة الأمان.**\n3. **كيف ينفّذه لك بأقل التكاليف.**'
+      : 'Welcome! I am **Ramez AI** — the strategic advisor for **Ramez Pro**.\n\nAsk any question or describe your project idea (store, mobile app, sales/inventory system, website, university project, or learning AI web development together), and I will give you:\n1. **Honest feasibility** (can Ramez build it or not).\n2. **Recommended architecture & security layer.**\n3. **How to deliver it at the lowest cost.**',
     suggestProjectAction: false,
   };
 }
