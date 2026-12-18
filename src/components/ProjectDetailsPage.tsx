@@ -6,6 +6,8 @@ import {
   ExternalLink,
   Github,
   Layers,
+  Monitor,
+  Smartphone,
   Sparkles,
 } from 'lucide-react';
 import type { LangCode, StudioProject } from '../data/studioStore';
@@ -32,6 +34,7 @@ export function ProjectDetailsPage({
 }: ProjectDetailsPageProps) {
   const t = getCopy(lang);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [deviceView, setDeviceView] = useState<'desktop' | 'mobile'>('desktop');
 
   if (!project) {
     return (
@@ -54,7 +57,7 @@ export function ProjectDetailsPage({
           <button
             type="button"
             onClick={onBack}
-            className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-6 py-3 text-xs font-bold text-slate-950"
+            className="theme-gradient-btn mt-6 inline-flex cursor-pointer items-center gap-2 rounded-2xl px-6 py-3 text-xs font-bold text-slate-950"
           >
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
             <span>{lang === 'ar' ? 'العودة إلى المشاريع' : 'Back to Projects'}</span>
@@ -103,7 +106,7 @@ export function ProjectDetailsPage({
               href={project.liveUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.3)]"
+              className="theme-gradient-btn inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-bold text-slate-950"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               <span>{t.projects.liveLink}</span>
@@ -125,22 +128,57 @@ export function ProjectDetailsPage({
       </div>
 
       {/* Header Glass Hero */}
-      <TiltCard accentColor={project.accentColor || '#3b82f6'} className="p-6 sm:p-10">
-        <div className="flex flex-wrap items-center gap-3">
-          <span
-            className="rounded-full px-3.5 py-1 text-xs font-bold"
-            style={{
-              backgroundColor: `${project.accentColor || '#3b82f6'}24`,
-              color: project.accentColor || '#3b82f6',
-              border: `1px solid ${project.accentColor || '#3b82f6'}55`,
-            }}
-          >
-            {typeLabel}
-          </span>
-          {project.year && (
-            <span className="rounded-full border border-slate-500/20 bg-slate-500/10 px-3 py-1 font-mono-tech text-xs" style={{ color: 'var(--text-secondary)' }}>
-              {project.year}
+      <TiltCard accentColor={project.accentColor || '#3b82f6'} beam className="p-6 sm:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className="rounded-full px-3.5 py-1 text-xs font-bold"
+              style={{
+                backgroundColor: `${project.accentColor || '#3b82f6'}24`,
+                color: project.accentColor || '#3b82f6',
+                border: `1px solid ${project.accentColor || '#3b82f6'}55`,
+              }}
+            >
+              {typeLabel}
             </span>
+            {project.year && (
+              <span
+                className="rounded-full border border-slate-500/20 bg-slate-500/10 px-3 py-1 font-mono-tech text-xs"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {project.year}
+              </span>
+            )}
+          </div>
+
+          {/* Interactive Desktop / Mobile Responsive Preview Toggle */}
+          {currentImg && (
+            <div className="inline-flex items-center gap-1 rounded-xl border border-slate-500/25 bg-slate-950/50 p-1">
+              <button
+                type="button"
+                onClick={() => setDeviceView('desktop')}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  deviceView === 'desktop'
+                    ? 'theme-gradient-btn text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Monitor className="h-3.5 w-3.5" />
+                <span>{lang === 'ar' ? 'حاسوب' : 'Desktop'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeviceView('mobile')}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  deviceView === 'mobile'
+                    ? 'theme-gradient-btn text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Smartphone className="h-3.5 w-3.5" />
+                <span>{lang === 'ar' ? 'جوال' : 'Mobile'}</span>
+              </button>
+            </div>
           )}
         </div>
 
@@ -162,19 +200,48 @@ export function ProjectDetailsPage({
           {shortDesc}
         </p>
 
-        {/* Media Gallery */}
+        {/* Responsive Device Frame Media Gallery */}
         {currentImg && (
           <div className="mt-8 space-y-4">
-            <div className="overflow-hidden rounded-2xl border border-slate-500/25 bg-slate-950/60">
-              <img
-                src={currentImg}
-                alt={title}
-                className="max-h-[540px] w-full object-cover"
-              />
-            </div>
+            {deviceView === 'desktop' ? (
+              <div className="overflow-hidden rounded-2xl border border-slate-500/30 bg-slate-950/75 shadow-2xl transition-all duration-500">
+                <div className="flex items-center justify-between border-b border-slate-500/20 bg-white/[0.03] px-4 py-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+                  </div>
+                  <div className="rounded-lg bg-slate-500/15 px-3 py-0.5 font-mono-tech text-[10px] text-slate-300">
+                    {project.liveUrl || `ramez.pro/project/${project.id}`}
+                  </div>
+                  <span className="font-mono-tech text-[10px] text-slate-500">16:9</span>
+                </div>
+                <img
+                  src={currentImg}
+                  alt={title}
+                  className="max-h-[540px] w-full object-cover"
+                />
+              </div>
+            ) : (
+              <div className="flex justify-center py-2">
+                <div className="relative w-full max-w-[300px] overflow-hidden rounded-[2.4rem] border-[6px] border-slate-700/80 bg-slate-950 p-2 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] ring-1 ring-white/15 transition-all duration-500">
+                  {/* Dynamic Island / Speaker Notch */}
+                  <div className="mx-auto mb-2 h-4 w-24 rounded-full bg-slate-900 ring-1 ring-white/10" />
+                  <div className="overflow-hidden rounded-[1.7rem] border border-white/10 bg-slate-900">
+                    <img
+                      src={currentImg}
+                      alt={`${title} mobile preview`}
+                      className="h-[460px] w-full object-cover"
+                    />
+                  </div>
+                  {/* Home Indicator */}
+                  <div className="mx-auto mt-2.5 h-1 w-24 rounded-full bg-slate-500/50" />
+                </div>
+              </div>
+            )}
 
             {images.length > 1 && (
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
                 {images.map((img, idx) => (
                   <button
                     key={img + idx}
@@ -230,7 +297,11 @@ export function ProjectDetailsPage({
               </h2>
               <ul className="mt-4 space-y-3">
                 {highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-sm" style={{ color: 'var(--text-primary)' }}>
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-sm"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
                     <CheckCircle2
                       className="mt-0.5 h-4 w-4 shrink-0"
                       style={{ color: project.accentColor || '#22d3ee' }}
@@ -243,7 +314,7 @@ export function ProjectDetailsPage({
           )}
         </div>
 
-        {/* Sidebar: Services, Tech Stack & CTA */}
+        {/* Sidebar */}
         <div className="space-y-6 lg:col-span-4">
           {project.servicesUsed.length > 0 && (
             <div className="glass-surface rounded-3xl p-6">
@@ -295,7 +366,7 @@ export function ProjectDetailsPage({
             </p>
             <MagneticButton
               onClick={onStartSimilar}
-              className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-5 py-3 text-xs font-bold text-slate-950"
+              className="theme-gradient-btn mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs font-bold text-slate-950"
             >
               <span>{t.hero.ctaSecondary}</span>
             </MagneticButton>

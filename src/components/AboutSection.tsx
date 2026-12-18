@@ -9,6 +9,22 @@ interface AboutSectionProps {
   lang: LangCode;
 }
 
+const STACK_ROW_1 = [
+  'REACT & NEXT.JS',
+  'TYPESCRIPT',
+  'THREE.JS & WEBGL',
+  'TAILWIND CSS',
+  'AI-ASSISTED WORKFLOWS',
+];
+
+const STACK_ROW_2 = [
+  'REST & CLOUD APIS',
+  'POSTGRESQL & AUTH',
+  'RESPONSIVE UI / UX',
+  'GLASSMORPHISM 3D',
+  'VERCEL DEPLOYMENT',
+];
+
 export function AboutSection({ lang }: AboutSectionProps) {
   const { ref, visible } = useReveal(0.12);
   const t = getCopy(lang);
@@ -105,6 +121,48 @@ export function AboutSection({ lang }: AboutSectionProps) {
               </div>
             </TiltCard>
           </div>
+        </div>
+      </div>
+
+      {/* Live Studio Stack Marquee (Dual Kinetic Band) */}
+      <div
+        dir="ltr"
+        className="marquee-pause glass-surface mt-20 overflow-hidden border-x-0 py-5"
+      >
+        <div className="animate-marquee-left items-center gap-8">
+          {[...STACK_ROW_1, ...STACK_ROW_1, ...STACK_ROW_1].map((item, idx) => (
+            <span
+              key={`${item}-${idx}`}
+              className="flex items-center gap-8 font-display text-lg font-extrabold tracking-widest text-slate-300/60 sm:text-2xl"
+            >
+              <span className="transition-colors hover:text-cyan-300">{item}</span>
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{
+                  backgroundColor: 'var(--accent-cyan)',
+                  boxShadow: '0 0 10px var(--accent-cyan)',
+                }}
+              />
+            </span>
+          ))}
+        </div>
+
+        <div className="animate-marquee-right mt-3 items-center gap-8">
+          {[...STACK_ROW_2, ...STACK_ROW_2, ...STACK_ROW_2].map((item, idx) => (
+            <span
+              key={`${item}-${idx}`}
+              className="flex items-center gap-8 font-mono-tech text-xs font-semibold tracking-[0.22em] text-slate-400/70 sm:text-sm"
+            >
+              <span className="transition-colors hover:text-violet-300">{item}</span>
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{
+                  backgroundColor: 'var(--accent-violet)',
+                  boxShadow: '0 0 8px var(--accent-violet)',
+                }}
+              />
+            </span>
+          ))}
         </div>
       </div>
     </section>
