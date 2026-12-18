@@ -9,6 +9,14 @@ export default defineConfig({
     open: false,
   },
   build: {
-    chunkSizeWarningLimit: 1200,
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          three: ['three'],
+          lenis: ['lenis'],
+        },
+      },
+    },
   },
 });

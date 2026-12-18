@@ -1,4 +1,5 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { prefersReducedMotion } from '../utils/performance';
 
 interface TiltCardProps {
   children: ReactNode;
@@ -11,7 +12,7 @@ interface TiltCardProps {
 }
 
 /**
- * Interactive 3D perspective tilt card with mouse-following radial spotlight glow.
+ * Interactive 3D perspective glass card with mouse-following specular reflections.
  */
 export function TiltCard({
   children,
@@ -32,8 +33,9 @@ export function TiltCard({
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
-    const rx = (0.5 - py) * 9;
-    const ry = (px - 0.5) * 10;
+    const reduced = prefersReducedMotion();
+    const rx = reduced ? 0 : (0.5 - py) * 8.5;
+    const ry = reduced ? 0 : (px - 0.5) * 9.5;
     setTilt({
       rx,
       ry,
@@ -61,30 +63,41 @@ export function TiltCard({
       data-cursor={cursorLabel}
       style={{
         transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${
-          tilt.hovering ? 1.015 : 1
+          tilt.hovering && !prefersReducedMotion() ? 1.014 : 1
         })`,
         transition: tilt.hovering
-          ? 'transform 120ms ease-out'
-          : 'transform 450ms cubic-bezier(0.22, 1, 0.36, 1)',
+          ? 'transform 120ms ease-out, border-color 220ms ease'
+          : 'transform 480ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease',
       }}
-      className={`relative overflow-hidden rounded-3xl border border-white/[0.08] ring-1 ring-inset ring-white/[0.04] bg-[#0b1226]/72 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65)] backdrop-blur-2xl ${className}`}
+      className={`glass-surface relative overflow-hidden rounded-3xl ${className}`}
     >
-      {/* Dynamic spotlight glow following mouse */}
+      {/* Dynamic glass reflection & radial spotlight */}
       <div
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{
           opacity: tilt.hovering ? 1 : 0,
-          background: `radial-gradient(520px circle at ${tilt.gx}% ${tilt.gy}%, ${accentColor}26, transparent 55%)`,
+          background: `radial-gradient(500px circle at ${tilt.gx}% ${tilt.gy}%, ${accentColor}24, transparent 58%)`,
         }}
       />
-      {/* Top subtle specular edge */}
+
+      {/* Specular diagonal sheen */}
+      <div
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{
+          opacity: tilt.hovering ? 0.55 : 0.14,
+          background: `linear-gradient(125deg, rgba(255,255,255,0.14) 0%, transparent 32%, transparent 68%, ${accentColor}16 100%)`,
+        }}
+      />
+
+      {/* Glowing top rim */}
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-px transition-opacity duration-300"
         style={{
-          opacity: tilt.hovering ? 0.9 : 0.25,
+          opacity: tilt.hovering ? 0.95 : 0.35,
           background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)`,
         }}
       />
+
       <div className="relative z-10 h-full">{children}</div>
     </div>
   );

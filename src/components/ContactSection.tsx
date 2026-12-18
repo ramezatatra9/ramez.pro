@@ -1,39 +1,152 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Copy, ExternalLink, Mail, Send } from 'lucide-react';
-import { PORTFOLIO } from '../data/portfolio';
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  Mail,
+  MessageCircle,
+  Send,
+  SlidersHorizontal,
+} from 'lucide-react';
+import {
+  SERVICE_ITEMS,
+  type LangCode,
+  type ProjectInquiry,
+  type StudioContactConfig,
+} from '../data/studioStore';
 import { useReveal } from '../hooks/useReveal';
+import { getCopy } from '../i18n/translations';
+import { MagneticButton } from './MagneticButton';
 import { TiltCard } from './TiltCard';
 
 interface ContactSectionProps {
-  lang: 'en' | 'ar';
+  lang: LangCode;
+  contact: StudioContactConfig;
+  onSaveInquiry: (inquiry: Omit<ProjectInquiry, 'id' | 'createdAt' | 'status'>) => void;
+  onOpenDashboard: () => void;
+  onNotify: (msg: string) => void;
+  onSuccessAudio: () => void;
 }
 
-export function ContactSection({ lang }: ContactSectionProps) {
-  const { ref, visible } = useReveal(0.12);
+export function ContactSection({
+  lang,
+  contact,
+  onSaveInquiry,
+  onOpenDashboard,
+  onNotify,
+  onSuccessAudio,
+}: ContactSectionProps) {
+  const { ref, visible } = useReveal(0.1);
+  const t = getCopy(lang);
+
   const [copied, setCopied] = useState(false);
-  const [sent, setSent] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+  const [phone, setPhone] = useState('');
+  const [serviceType, setServiceType] = useState<string>(SERVICE_ITEMS[0].titleEn);
+  const [budget, setBudget] = useState('');
+  const [description, setDescription] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedPayload, setSubmittedPayload] = useState<{
+    name: string;
+    email: string;
+    phone: string;
+    serviceType: string;
+    budget: string;
+    description: string;
+  } | null>(null);
 
-  const handleCopy = async () => {
+  const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(PORTFOLIO.brand.email);
+      await navigator.clipboard.writeText(contact.email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      onNotify(`${t.contact.copied}: ${contact.email}`);
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Ignore clipboard failures
+      onNotify(contact.email);
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
-    setSent(true);
+    setErrorMsg(null);
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedPhone = phone.trim();
+    const trimmedDesc = description.trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+
+    if (!trimmedName || !emailOk || !trimmedPhone || !trimmedDesc) {
+      setErrorMsg(t.contact.form.errorRequired);
+      return;
+    }
+
+    setSubmitting(true);
+    const payload = {
+      name: trimmedName,
+      email: trimmedEmail,
+      phone: trimmedPhone,
+      serviceType,
+      budget: budget.trim(),
+      description: trimmedDesc,
+    };
+
+    onSaveInquiry(payload);
+
+    // Optional real webhook POST if configured in Studio Dashboard
+    if (contact.webhookUrl.trim()) {
+      try {
+        await fetch(contact.webhookUrl.trim(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        // Still keep inquiry safely stored in Studio Inbox + allow direct email/WhatsApp dispatch
+      }
+    }
+
+    setSubmitting(false);
+    setSubmittedPayload(payload);
+    onSuccessAudio();
+    onNotify(lang === 'ar' ? 'تم حفظ الطلب بنجاح' : 'Project request saved to Studio Inbox');
   };
 
+  const cleanWaDigits = contact.whatsappNumber.replace(/[^\d]/g, '');
+  const buildWhatsappHref = (text?: string) => {
+    if (!cleanWaDigits) return '';
+    const msg = text ? `?text=${encodeURIComponent(text)}` : '';
+    return `https://wa.me/${cleanWaDigits}${msg}`;
+  };
+
+  const buildMailtoHref = (payload: NonNullable<typeof submittedPayload>) => {
+    const subject = `Ramez Pro Project Request — ${payload.serviceType} (${payload.name})`;
+    const body = [
+      `Name: ${payload.name}`,
+      `Email: ${payload.email}`,
+      `Phone: ${payload.phone}`,
+      `Service: ${payload.serviceType}`,
+      payload.budget ? `Estimated Budget: ${payload.budget}` : null,
+      '',
+      'Project Description:',
+      payload.description,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    return `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const socialItems = [
+    { id: 'github', label: 'GitHub', url: contact.githubUrl, color: '#38bdf8' },
+    { id: 'linkedin', label: 'LinkedIn', url: contact.linkedinUrl, color: '#3b82f6' },
+    { id: 'x', label: 'X / Twitter', url: contact.xUrl, color: '#8b5cf6' },
+    { id: 'instagram', label: 'Instagram', url: contact.instagramUrl, color: '#a855f7' },
+  ].filter((s) => s.url.trim().length > 0);
+
   return (
-    <section id="contact" className="relative py-24 pb-16 sm:py-32">
+    <section id="contact" className="relative py-24 pb-20 sm:py-32">
       <div
         ref={ref}
         className={`mx-auto max-w-6xl px-5 sm:px-8 transition-all duration-1000 ease-out ${
@@ -41,173 +154,347 @@ export function ContactSection({ lang }: ContactSectionProps) {
         }`}
       >
         <div className="grid gap-8 lg:grid-cols-12">
-          {/* Left Callout */}
-          <div className="flex flex-col justify-between lg:col-span-5">
+          {/* Left Column: Direct Channels & Social Links */}
+          <div className="flex flex-col justify-between gap-6 lg:col-span-5">
             <div>
-              <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-orange-300 uppercase">
-                04 / CONTACT PORTAL
+              <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-cyan-400 uppercase">
+                {t.contact.kicker}
               </div>
+
               <h2
-                dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                className={`mt-3 font-display text-3xl font-extrabold leading-tight text-white sm:text-5xl ${
+                className={`mt-3 font-display text-3xl font-extrabold leading-tight sm:text-5xl ${
                   lang === 'ar' ? 'font-arabic' : ''
                 }`}
+                style={{ color: 'var(--text-heading)' }}
               >
-                {lang === 'ar'
-                  ? 'لنصنع معاً شيئاً استثنائياً.'
-                  : "Let's build something unforgettable."}
+                {t.contact.title}
               </h2>
+
               <p
-                dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                className={`mt-4 text-sm leading-relaxed text-slate-300 sm:text-base ${
+                className={`mt-4 text-sm leading-relaxed sm:text-base ${
                   lang === 'ar' ? 'font-arabic' : ''
                 }`}
+                style={{ color: 'var(--text-secondary)' }}
               >
-                {lang === 'ar'
-                  ? 'سواء كنت تبحث عن مهندس لبناء منصة متكاملة، تجربة تفاعلية، أو منتج ذكاء اصطناعي — يسعدني سماع فكرتك.'
-                  : 'Have an ambitious product, interactive launch, or senior engineering role in mind? Reach out directly or drop a message.'}
+                {t.contact.subtitle}
               </p>
 
-              {/* Direct Copy Email Pill */}
-              <div className="mt-7 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0b1124]/80 p-4 backdrop-blur-xl">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/20 text-orange-300">
+              {/* Direct Email Card */}
+              <div className="glass-surface mt-7 flex items-center justify-between gap-3 rounded-2xl p-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-blue-400">
                     <Mail className="h-5 w-5" />
                   </div>
-                  <div>
-                    <div className="text-[11px] text-slate-400">Direct Email</div>
-                    <div className="font-mono-tech text-sm font-bold text-white">
-                      {PORTFOLIO.brand.email}
+                  <div className="min-w-0">
+                    <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      {t.contact.directEmail}
                     </div>
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="block truncate font-mono-tech text-sm font-bold hover:text-cyan-400"
+                      style={{ color: 'var(--text-heading)' }}
+                    >
+                      {contact.email}
+                    </a>
                   </div>
                 </div>
 
                 <button
-                  onClick={handleCopy}
+                  type="button"
+                  onClick={handleCopyEmail}
                   data-cursor="Copy"
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-white transition hover:border-orange-400/60"
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-500/25 bg-slate-500/10 px-3 py-2 text-xs font-semibold transition hover:border-cyan-400/50"
+                  style={{ color: 'var(--text-primary)' }}
                 >
                   {copied ? (
                     <Check className="h-3.5 w-3.5 text-emerald-400" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
-                  {copied ? 'Copied' : 'Copy'}
+                  <span>{copied ? t.contact.copied : t.contact.copy}</span>
                 </button>
+              </div>
+
+              {/* WhatsApp Card */}
+              <div className="glass-surface mt-3 flex items-center justify-between gap-3 rounded-2xl p-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400">
+                    <MessageCircle className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      {t.contact.whatsappLabel}
+                    </div>
+                    <div
+                      className="truncate font-mono-tech text-sm font-bold"
+                      style={{ color: 'var(--text-heading)' }}
+                    >
+                      {cleanWaDigits ? `+${cleanWaDigits}` : t.contact.whatsappNotSet}
+                    </div>
+                  </div>
+                </div>
+
+                {cleanWaDigits ? (
+                  <a
+                    href={buildWhatsappHref(
+                      lang === 'ar'
+                        ? 'مرحباً Ramez Pro، أود مناقشة فكرة مشروع جديد.'
+                        : 'Hello Ramez Pro, I would like to discuss a new digital project.',
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-cursor="Chat"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:opacity-90"
+                  >
+                    <span>WhatsApp</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onOpenDashboard}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-500/25 px-3 py-2 text-xs font-semibold hover:border-cyan-400/50"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-violet-400" />
+                    <span>{lang === 'ar' ? 'إعداد' : 'Setup'}</span>
+                  </button>
+                )}
               </div>
             </div>
 
-            {/* Social Cards */}
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              {PORTFOLIO.socials.map((soc) => (
-                <a
-                  key={soc.id}
-                  href={soc.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-cursor="Open"
-                  className="group rounded-2xl border border-white/10 bg-[#0b1124]/70 p-4 backdrop-blur-md transition hover:border-white/25 hover:bg-white/5"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold" style={{ color: soc.color }}>
-                      {soc.label}
-                    </span>
-                    <ExternalLink className="h-3.5 w-3.5 text-slate-500 transition group-hover:text-white" />
-                  </div>
-                  <div className="mt-1.5 truncate font-mono-tech text-xs text-slate-300">
-                    {soc.handle}
-                  </div>
-                </a>
-              ))}
-            </div>
+            {/* Social Links Grid */}
+            {socialItems.length > 0 && (
+              <div className="grid grid-cols-2 gap-3">
+                {socialItems.map((soc) => (
+                  <a
+                    key={soc.id}
+                    href={soc.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-cursor="Open"
+                    className="glass-surface group rounded-2xl p-4 transition hover:border-cyan-400/45"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold" style={{ color: soc.color }}>
+                        {soc.label}
+                      </span>
+                      <ExternalLink className="h-3.5 w-3.5 text-slate-400 transition group-hover:text-cyan-400" />
+                    </div>
+                    <div
+                      className="mt-1.5 truncate font-mono-tech text-[11px]"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {soc.url.replace(/^https?:\/\//, '')}
+                    </div>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Right Interactive Form */}
+          {/* Right Column: Interactive 3D Glass Project Request Form */}
           <div className="lg:col-span-7">
-            <TiltCard accentColor="#f97316" className="p-6 sm:p-8">
-              {sent ? (
-                <div className="flex min-h-[320px] flex-col items-center justify-center text-center">
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+            <TiltCard accentColor="#3b82f6" className="p-6 sm:p-8">
+              {submittedPayload ? (
+                <div className="flex min-h-[380px] flex-col items-center justify-center text-center">
+                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
                     <Check className="h-7 w-7" />
                   </div>
-                  <h3 className="text-2xl font-bold text-white">Message Ready!</h3>
-                  <p className="mt-2 max-w-md text-sm text-slate-300">
-                    Thanks {name}! Click below to send directly via your email client to{' '}
-                    <span className="text-orange-300">{PORTFOLIO.brand.email}</span>.
+                  <h3
+                    className={`font-display text-2xl font-bold ${
+                      lang === 'ar' ? 'font-arabic' : ''
+                    }`}
+                    style={{ color: 'var(--text-heading)' }}
+                  >
+                    {t.contact.form.submittedTitle}
+                  </h3>
+                  <p
+                    className={`mt-2 max-w-md text-sm ${lang === 'ar' ? 'font-arabic' : ''}`}
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    {t.contact.form.submittedDesc}
                   </p>
+
                   <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    {cleanWaDigits && (
+                      <a
+                        href={buildWhatsappHref(
+                          `Ramez Pro Project Request\nName: ${submittedPayload.name}\nEmail: ${submittedPayload.email}\nPhone: ${submittedPayload.phone}\nService: ${submittedPayload.serviceType}${
+                            submittedPayload.budget ? `\nBudget: ${submittedPayload.budget}` : ''
+                          }\n\n${submittedPayload.description}`,
+                        )}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-xs font-bold text-slate-950"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        <span>{t.contact.form.sendWhatsapp}</span>
+                      </a>
+                    )}
+
                     <a
-                      href={`mailto:${PORTFOLIO.brand.email}?subject=${encodeURIComponent(
-                        `ramez.pro Inquiry from ${name}`,
-                      )}&body=${encodeURIComponent(`${message}\n\nFrom: ${email}`)}`}
-                      className="rounded-xl bg-gradient-to-r from-orange-400 to-amber-400 px-5 py-2.5 text-xs font-bold text-slate-950"
+                      href={buildMailtoHref(submittedPayload)}
+                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-5 py-3 text-xs font-bold text-slate-950"
                     >
-                      Open Mail App
+                      <Mail className="h-4 w-4" />
+                      <span>{t.contact.form.sendEmail}</span>
                     </a>
+
                     <button
+                      type="button"
                       onClick={() => {
-                        setSent(false);
-                        setMessage('');
+                        setSubmittedPayload(null);
+                        setDescription('');
+                        setBudget('');
                       }}
-                      className="cursor-pointer rounded-xl border border-white/15 px-5 py-2.5 text-xs font-semibold text-slate-300 hover:text-white"
+                      className="glass-surface cursor-pointer rounded-xl px-5 py-3 text-xs font-semibold"
+                      style={{ color: 'var(--text-primary)' }}
                     >
-                      Write Another
+                      {t.contact.form.newRequest}
                     </button>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {errorMsg && (
+                    <div className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-2.5 text-xs font-medium text-rose-300">
+                      {errorMsg}
+                    </div>
+                  )}
+
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                        Your Name
+                      <label
+                        className={`mb-1.5 block text-xs font-semibold ${
+                          lang === 'ar' ? 'font-arabic' : ''
+                        }`}
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {t.contact.form.name} *
                       </label>
                       <input
                         required
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="Alex Morgan"
-                        className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none"
+                        placeholder={t.contact.form.namePh}
+                        className="glass-input w-full rounded-xl px-4 py-3 text-sm"
                       />
                     </div>
+
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                        Email Address
+                      <label
+                        className={`mb-1.5 block text-xs font-semibold ${
+                          lang === 'ar' ? 'font-arabic' : ''
+                        }`}
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {t.contact.form.email} *
                       </label>
                       <input
                         required
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="alex@company.com"
-                        className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none"
+                        placeholder={t.contact.form.emailPh}
+                        className="glass-input w-full rounded-xl px-4 py-3 text-sm"
                       />
                     </div>
                   </div>
 
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label
+                        className={`mb-1.5 block text-xs font-semibold ${
+                          lang === 'ar' ? 'font-arabic' : ''
+                        }`}
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {t.contact.form.phone} *
+                      </label>
+                      <input
+                        required
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder={t.contact.form.phonePh}
+                        className="glass-input w-full rounded-xl px-4 py-3 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        className={`mb-1.5 block text-xs font-semibold ${
+                          lang === 'ar' ? 'font-arabic' : ''
+                        }`}
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {t.contact.form.service} *
+                      </label>
+                      <select
+                        value={serviceType}
+                        onChange={(e) => setServiceType(e.target.value)}
+                        className="glass-input w-full rounded-xl px-4 py-3 text-sm"
+                      >
+                        {SERVICE_ITEMS.map((srv) => (
+                          <option
+                            key={srv.id}
+                            value={srv.titleEn}
+                            className="bg-slate-900 text-slate-100"
+                          >
+                            {lang === 'ar' ? `${srv.titleEn} — ${srv.titleAr}` : srv.titleEn}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                      Project Brief or Message
+                    <label
+                      className={`mb-1.5 block text-xs font-semibold ${
+                        lang === 'ar' ? 'font-arabic' : ''
+                      }`}
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      {t.contact.form.budget}
                     </label>
-                    <textarea
-                      required
-                      rows={5}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Tell Ramez about your vision, timeline, or opportunity..."
-                      className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none"
+                    <input
+                      type="text"
+                      value={budget}
+                      onChange={(e) => setBudget(e.target.value)}
+                      placeholder={t.contact.form.budgetPh}
+                      className="glass-input w-full rounded-xl px-4 py-3 text-sm"
                     />
                   </div>
 
-                  <button
+                  <div>
+                    <label
+                      className={`mb-1.5 block text-xs font-semibold ${
+                        lang === 'ar' ? 'font-arabic' : ''
+                      }`}
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      {t.contact.form.description} *
+                    </label>
+                    <textarea
+                      required
+                      rows={4}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder={t.contact.form.descriptionPh}
+                      className="glass-input w-full rounded-xl px-4 py-3 text-sm"
+                    />
+                  </div>
+
+                  <MagneticButton
                     type="submit"
-                    data-cursor="Send"
-                    className="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-400 via-amber-400 to-rose-400 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-orange-500/20 transition hover:opacity-95"
+                    cursorLabel="Send"
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(34,211,238,0.28)] transition hover:opacity-95"
                   >
                     <Send className="h-4 w-4" />
-                    Send Message
-                  </button>
+                    <span>{submitting ? '...' : t.contact.form.submit}</span>
+                  </MagneticButton>
                 </form>
               )}
             </TiltCard>
@@ -215,11 +502,22 @@ export function ContactSection({ lang }: ContactSectionProps) {
         </div>
 
         {/* Footer */}
-        <footer className="mt-20 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-slate-500">
-          <div className="font-mono-tech">
-            © {new Date().getFullYear()} {PORTFOLIO.brand.domain} — Crafted with Three.js, GLSL &amp; Motion
+        <footer className="mt-20 flex flex-wrap items-center justify-between gap-4 border-t border-slate-500/20 pt-8 text-xs">
+          <div className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
+            © {new Date().getFullYear()} {t.footer.rights}
           </div>
-          <div className="font-mono-tech text-slate-400">{PORTFOLIO.brand.location}</div>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
+              {t.footer.builtWith}
+            </span>
+            <button
+              type="button"
+              onClick={onOpenDashboard}
+              className="cursor-pointer font-mono-tech font-semibold text-cyan-400 hover:underline"
+            >
+              {t.footer.openPanel}
+            </button>
+          </div>
         </footer>
       </div>
     </section>

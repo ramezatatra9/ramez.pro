@@ -1,23 +1,84 @@
 @import "tailwindcss";
 
+:root,
+[data-theme="dark"] {
+  --bg-primary: #040814;
+  --bg-secondary: #080f24;
+  --bg-elevated: rgba(11, 18, 38, 0.72);
+  --bg-glass: rgba(10, 17, 38, 0.56);
+  --bg-glass-strong: rgba(8, 14, 32, 0.84);
+  --bg-glass-subtle: rgba(255, 255, 255, 0.04);
+  --border-glass: rgba(148, 163, 184, 0.16);
+  --border-glass-hover: rgba(56, 189, 248, 0.45);
+  --text-primary: #f1f5f9;
+  --text-heading: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-blue: #3b82f6;
+  --accent-violet: #8b5cf6;
+  --accent-cyan: #22d3ee;
+  --glow-blue: rgba(37, 99, 235, 0.24);
+  --glow-violet: rgba(139, 92, 246, 0.22);
+  --glow-cyan: rgba(34, 211, 238, 0.18);
+  --shadow-glass: 0 24px 60px -18px rgba(2, 6, 23, 0.8);
+  --specular-edge: rgba(255, 255, 255, 0.18);
+  --noise-dot: rgba(255, 255, 255, 0.04);
+  --scrollbar-track: #040814;
+}
+
+[data-theme="light"] {
+  --bg-primary: #f3f6fc;
+  --bg-secondary: #e8eef9;
+  --bg-elevated: rgba(255, 255, 255, 0.76);
+  --bg-glass: rgba(255, 255, 255, 0.68);
+  --bg-glass-strong: rgba(255, 255, 255, 0.9);
+  --bg-glass-subtle: rgba(15, 23, 42, 0.04);
+  --border-glass: rgba(59, 130, 246, 0.18);
+  --border-glass-hover: rgba(139, 92, 246, 0.45);
+  --text-primary: #0f172a;
+  --text-heading: #070d1f;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent-blue: #2563eb;
+  --accent-violet: #7c3aed;
+  --accent-cyan: #0891b2;
+  --glow-blue: rgba(59, 130, 246, 0.14);
+  --glow-violet: rgba(139, 92, 246, 0.12);
+  --glow-cyan: rgba(6, 182, 212, 0.12);
+  --shadow-glass: 0 24px 55px -20px rgba(15, 23, 42, 0.14);
+  --specular-edge: rgba(255, 255, 255, 0.9);
+  --noise-dot: rgba(15, 23, 42, 0.035);
+  --scrollbar-track: #eaf0fa;
+}
+
 @layer base {
   html,
   body {
     margin: 0;
     padding: 0;
     min-height: 100%;
-    background-color: #060916;
-    color: #e6ecf7;
-    font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Space Grotesk', 'Sora', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 500ms ease, color 400ms ease;
+  }
+
+  html[dir="rtl"] body {
+    font-family: 'IBM Plex Sans Arabic', 'Space Grotesk', 'Sora', system-ui, sans-serif;
   }
 }
 
 .font-display {
-  font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: 'Sora', 'Space Grotesk', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   letter-spacing: -0.025em;
+}
+
+html[dir="rtl"] .font-display {
+  font-family: 'IBM Plex Sans Arabic', 'Sora', system-ui, sans-serif;
+  letter-spacing: 0;
 }
 
 .font-mono-tech {
@@ -25,8 +86,42 @@
 }
 
 .font-arabic {
-  font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
-  line-height: 1.85;
+  font-family: 'IBM Plex Sans Arabic', 'Space Grotesk', sans-serif;
+  line-height: 1.8;
+}
+
+/* Premium Glassmorphism Primitives */
+.glass-surface {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  box-shadow:
+    var(--shadow-glass),
+    inset 0 1px 0 0 var(--specular-edge);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+
+.glass-surface-strong {
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-glass);
+  box-shadow:
+    var(--shadow-glass),
+    inset 0 1px 0 0 var(--specular-edge);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+}
+
+.glass-input {
+  background: var(--bg-glass-subtle);
+  border: 1px solid var(--border-glass);
+  color: var(--text-primary);
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+
+.glass-input:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
 }
 
 /* Custom sleek scrollbar */
@@ -35,54 +130,86 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #050814;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #22d3ee, #818cf8);
+  background: linear-gradient(180deg, #22d3ee, #3b82f6, #8b5cf6);
   border-radius: 9999px;
 }
 
-/* Kinetic dual marquee */
-@keyframes marqueeLeft {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
-}
-
-@keyframes marqueeRight {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0%); }
-}
-
-.animate-marquee-left {
-  display: flex;
-  width: max-content;
-  animation: marqueeLeft 32s linear infinite;
-}
-
-.animate-marquee-right {
-  display: flex;
-  width: max-content;
-  animation: marqueeRight 36s linear infinite;
-}
-
-.marquee-pause:hover .animate-marquee-left,
-.marquee-pause:hover .animate-marquee-right {
-  animation-play-state: paused;
-}
-
-/* Smooth reveal animations */
-@keyframes subtleFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
-}
-
-.animate-subtle-float {
-  animation: subtleFloat 4.5s ease-in-out infinite;
-}
-
-/* Subtle film grain overlay for depth */
+/* Subtle micro-dot texture */
 .noise-overlay {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 0);
-  background-size: 24px 24px;
+  background-image: radial-gradient(var(--noise-dot) 1px, transparent 0);
+  background-size: 26px 26px;
+}
+
+/* Floating & ambient pulse keyframes */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbitSpin 22s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbitSpinReverse 18s linear infinite;
+}
+
+/* Perspective helper for 3D icons */
+.perspective-800 {
+  perspective: 800px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Reduced Motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

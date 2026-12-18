@@ -1,9 +1,11 @@
 import { ArrowUp, Music2 } from 'lucide-react';
+import type { LangCode } from '../data/studioStore';
 
 interface WaveVisualizerProps {
   soundEnabled: boolean;
   scrollVelocity: number;
   scrollProgress: number;
+  lang: LangCode;
   onToggleSound: () => void;
   onBackToTop: () => void;
 }
@@ -14,6 +16,7 @@ export function WaveVisualizer({
   soundEnabled,
   scrollVelocity,
   scrollProgress,
+  lang,
   onToggleSound,
   onBackToTop,
 }: WaveVisualizerProps) {
@@ -21,16 +24,16 @@ export function WaveVisualizer({
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex items-center justify-between px-4 sm:px-6">
-      {/* Bottom-left Audio & Motion Visualizer Pill */}
       <button
+        type="button"
         onClick={onToggleSound}
-        data-cursor={soundEnabled ? 'Mute' : 'Music'}
-        title={soundEnabled ? 'Pause Ambient Music' : 'Play Soothing Ambient Music'}
-        className="pointer-events-auto flex cursor-pointer items-center gap-3 rounded-2xl border border-white/10 bg-[#080d1e]/75 px-3.5 py-2 backdrop-blur-xl shadow-xl transition hover:border-cyan-400/40"
+        data-cursor={soundEnabled ? 'Mute' : 'Audio'}
+        title={soundEnabled ? 'Mute Ambient Sound' : 'Play Ambient Sound'}
+        className="glass-surface-strong pointer-events-auto flex cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-2 transition hover:border-cyan-400/50"
       >
         <Music2
           className={`h-3.5 w-3.5 transition-colors ${
-            soundEnabled ? 'text-cyan-300' : 'text-slate-400'
+            soundEnabled ? 'text-cyan-400' : 'text-slate-400'
           }`}
         />
 
@@ -43,7 +46,7 @@ export function WaveVisualizer({
               <span
                 key={idx}
                 className={`w-[2.5px] rounded-full transition-all duration-150 ${
-                  soundEnabled ? 'bg-cyan-400 animate-pulse' : 'bg-slate-500/70'
+                  soundEnabled ? 'bg-cyan-400 animate-pulse' : 'bg-slate-400/60'
                 }`}
                 style={{
                   height: `${Math.max(3, Math.min(16, activeHeight))}px`,
@@ -54,24 +57,34 @@ export function WaveVisualizer({
           })}
         </div>
 
-        <span className="hidden font-mono-tech text-[10px] tracking-wider text-slate-300 sm:inline">
-          {soundEnabled ? 'AMBIENT ON' : 'PLAY AMBIENT'}
+        <span
+          className="hidden font-mono-tech text-[10px] tracking-wider sm:inline"
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          {soundEnabled
+            ? lang === 'ar'
+              ? 'الصوت يعمل'
+              : 'AUDIO ON'
+            : lang === 'ar'
+              ? 'تشغيل الصوت'
+              : 'SOUND OFF'}
         </span>
       </button>
 
-      {/* Bottom-right Smooth Back-to-Top Pill (appears after scrolling Hero) */}
       <button
+        type="button"
         onClick={onBackToTop}
         data-cursor="Top"
         aria-label="Back to top"
-        className={`pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-2xl border border-white/10 bg-[#080d1e]/75 px-3.5 py-2 font-mono-tech text-[11px] text-slate-200 backdrop-blur-xl shadow-xl transition-all duration-300 hover:border-cyan-400/50 hover:text-cyan-200 ${
-          scrollProgress > 0.12
+        className={`glass-surface-strong pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2 font-mono-tech text-[11px] transition-all duration-300 hover:border-cyan-400/50 ${
+          scrollProgress > 0.1
             ? 'opacity-100 translate-y-0'
             : 'pointer-events-none opacity-0 translate-y-4'
         }`}
+        style={{ color: 'var(--text-primary)' }}
       >
         <ArrowUp className="h-3.5 w-3.5 text-cyan-400" />
-        <span className="hidden sm:inline">TOP</span>
+        <span className="hidden sm:inline">{lang === 'ar' ? 'الأعلى' : 'TOP'}</span>
       </button>
     </div>
   );
