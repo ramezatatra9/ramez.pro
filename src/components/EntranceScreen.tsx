@@ -8,7 +8,7 @@ interface EntranceScreenProps {
 }
 
 /**
- * Refined, ultra-clean luxury reveal on site entry or refresh (3.5 seconds):
+ * Refined, ultra-clean luxury reveal on site entry or refresh (2.2 seconds):
  * Breathing crystal frame, R -> RAMEZ PRO typographic expansion, smooth progress bar,
  * and silky iris fade (tap anywhere to skip immediately).
  */
@@ -28,8 +28,8 @@ export function EntranceScreen({ lang, onDone }: EntranceScreenProps) {
       };
     }
 
-    const totalHoldMs = 3050;
-    const fadeOutMs = 450; // total = 3500ms (3.5s)
+    const totalHoldMs = 1750;
+    const fadeOutMs = 450; // total = 2200ms (2.2s)
     const start = performance.now();
     let raf = 0;
 
@@ -42,7 +42,7 @@ export function EntranceScreen({ lang, onDone }: EntranceScreenProps) {
     };
     raf = requestAnimationFrame(tick);
 
-    const tExpand = window.setTimeout(() => setPhase('expand'), 350);
+    const tExpand = window.setTimeout(() => setPhase('expand'), 260);
     const tExit = window.setTimeout(() => setPhase('exit'), totalHoldMs);
     const tDone = window.setTimeout(onDone, totalHoldMs + fadeOutMs);
 
