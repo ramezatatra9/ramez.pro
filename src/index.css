@@ -76,6 +76,25 @@
   box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
 }
 
+/* Theme-Reactive Buttons & Headlines (synced to active 7-stage palette) */
+.theme-gradient-btn {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue), var(--accent-violet));
+  box-shadow: 0 0 28px var(--glow-blue);
+  transition: transform 200ms ease, box-shadow 500ms ease, background 650ms ease;
+}
+
+.theme-gradient-btn:hover {
+  box-shadow: 0 0 42px var(--glow-blue), 0 0 20px var(--glow-cyan);
+}
+
+.theme-gradient-text {
+  background: linear-gradient(120deg, #ffffff 8%, var(--accent-cyan) 50%, var(--accent-violet) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background 650ms ease;
+}
+
 /* Custom sleek scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

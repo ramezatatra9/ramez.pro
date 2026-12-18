@@ -4,6 +4,7 @@ import type { LangCode, StudioProject } from '../data/studioStore';
 import { useReveal } from '../hooks/useReveal';
 import { getCopy } from '../i18n/translations';
 import { MagneticButton } from './MagneticButton';
+import { StaggerRevealText } from './StaggerRevealText';
 import { TiltCard } from './TiltCard';
 
 interface ProjectsSectionProps {
@@ -42,7 +43,10 @@ export function ProjectsSection({
         }`}
       >
         <div className="mb-10 max-w-2xl">
-          <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-blue-400 uppercase">
+          <div
+            className="font-mono-tech text-xs font-semibold tracking-[0.25em] uppercase"
+            style={{ color: 'var(--accent-cyan)' }}
+          >
             {t.projects.kicker}
           </div>
           <h2
@@ -51,7 +55,7 @@ export function ProjectsSection({
             }`}
             style={{ color: 'var(--text-heading)' }}
           >
-            {t.projects.title}
+            <StaggerRevealText text={t.projects.title} visible={visible} gradient />
           </h2>
           <p
             className={`mt-3 text-sm leading-relaxed sm:text-base ${
@@ -95,7 +99,7 @@ export function ProjectsSection({
                   <MagneticButton
                     onClick={onStartProject}
                     cursorLabel="Start"
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(34,211,238,0.28)]"
+                    className="theme-gradient-btn inline-flex cursor-pointer items-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold text-slate-950"
                   >
                     <span>{t.projects.emptySecondary}</span>
                     <ArrowUpRight className="h-4 w-4 rtl:-rotate-90" />

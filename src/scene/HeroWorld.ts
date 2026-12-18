@@ -84,6 +84,7 @@ export class HeroWorld {
   private smoothScroll = 0;
   private scrollVelocity = 0;
   private pulseEnergy = 0;
+  private gemBurstSpin = 0;
   private lang: LangCode = 'en';
   private paused = false;
   private disposed = false;
@@ -455,8 +456,8 @@ export class HeroWorld {
     }
   }
 
-  public triggerPulse(): void {
-    this.pulseEnergy = 1.0;
+  public triggerPulse(intensity = 1.0): void {
+    this.pulseEnergy = Math.min(1.6, Math.max(this.pulseEnergy, intensity));
   }
 
   private handleVisibility = (): void => {
@@ -563,8 +564,13 @@ export class HeroWorld {
     this.particleUniforms.uColorA.value.copy(this.currentPrimary);
     this.particleUniforms.uColorB.value.copy(this.currentTertiary);
 
-    this.pulseEnergy = Math.max(0, this.pulseEnergy - dt * 2.2);
-    const totalEnergy = this.scrollVelocity + this.pulseEnergy * 6.0;
+    this.pulseEnergy = Math.max(0, this.pulseEnergy - dt * 1.15);
+    const burst = this.pulseEnergy;
+    this.gemBurstSpin += dt * burst * 4.8;
+    const totalEnergy = this.scrollVelocity + burst * 6.5;
+
+    this.gemWireMat.opacity = 0.48 + Math.min(0.48, burst * 0.45);
+    this.gemMat.opacity = 0.46 + Math.min(0.42, burst * 0.35);
 
     this.horizonUniforms.uTime.value = t;
     this.horizonUniforms.uScroll.value = this.smoothScroll;
@@ -643,18 +649,20 @@ export class HeroWorld {
       }
     });
 
-    // Surrounding Crystal Gems smoothly morph into each section's formation
-    this.helixGroup.rotation.y = t * 0.2 + this.mouseCurrent.x * 0.28 + s * Math.PI * 1.6;
+    // Surrounding Crystal Gems smoothly morph into each section's formation + expand on energy burst
+    this.helixGroup.rotation.y =
+      t * 0.2 + this.mouseCurrent.x * 0.28 + s * Math.PI * 1.6 + this.gemBurstSpin;
     this.helixGroup.rotation.z = Math.sin(t * 0.25) * 0.12 + velTwist * 0.3;
-    const gemLerp = this.reducedMotion ? 1 : 1 - Math.exp(-4.5 * dt);
+    const gemLerp = this.reducedMotion ? 1 : 1 - Math.exp(-(4.5 + burst * 6.0) * dt);
+    const radialBurstScale = 1 + burst * 0.62;
     this.gems.forEach((g) => {
       const [tx, ty, tz] = this.computeGemTarget(g, t);
-      g.mesh.position.x += (tx - g.mesh.position.x) * gemLerp;
-      g.mesh.position.y += (ty - g.mesh.position.y) * gemLerp;
-      g.mesh.position.z += (tz - g.mesh.position.z) * gemLerp;
+      g.mesh.position.x += (tx * radialBurstScale - g.mesh.position.x) * gemLerp;
+      g.mesh.position.y += (ty * radialBurstScale - g.mesh.position.y) * gemLerp;
+      g.mesh.position.z += (tz * radialBurstScale - g.mesh.position.z) * gemLerp;
       if (!this.reducedMotion) {
-        g.mesh.rotation.x += dt * (0.4 + (g.index % 4) * 0.12);
-        g.mesh.rotation.y += dt * 0.55;
+        g.mesh.rotation.x += dt * (0.4 + (g.index % 4) * 0.12 + burst * 4.2);
+        g.mesh.rotation.y += dt * (0.55 + burst * 5.0);
       }
     });
 

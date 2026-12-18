@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { LangCode, ProgressStatItem } from '../data/studioStore';
 import { useReveal } from '../hooks/useReveal';
 import { getCopy } from '../i18n/translations';
+import { StaggerRevealText } from './StaggerRevealText';
 import { TiltCard } from './TiltCard';
 
 interface AnimatedValueProps {
@@ -82,7 +83,10 @@ export function ProgressSection({ lang, stats }: ProgressSectionProps) {
         }`}
       >
         <div className="mb-10 max-w-2xl">
-          <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-cyan-400 uppercase">
+          <div
+            className="font-mono-tech text-xs font-semibold tracking-[0.25em] uppercase"
+            style={{ color: 'var(--accent-cyan)' }}
+          >
             {t.progress.kicker}
           </div>
           <h2
@@ -91,7 +95,7 @@ export function ProgressSection({ lang, stats }: ProgressSectionProps) {
             }`}
             style={{ color: 'var(--text-heading)' }}
           >
-            {t.progress.title}
+            <StaggerRevealText text={t.progress.title} visible={visible} gradient />
           </h2>
           <p
             className={`mt-3 text-sm leading-relaxed sm:text-base ${

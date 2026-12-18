@@ -1,5 +1,18 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Copy, ExternalLink, Mail, MessageCircle, Send } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Cpu,
+  Database,
+  ExternalLink,
+  Globe,
+  Layers,
+  Mail,
+  MessageCircle,
+  RefreshCw,
+  Send,
+  Smartphone,
+} from 'lucide-react';
 import {
   SERVICE_ITEMS,
   type LangCode,
@@ -8,6 +21,7 @@ import {
 import { useReveal } from '../hooks/useReveal';
 import { getCopy } from '../i18n/translations';
 import { MagneticButton } from './MagneticButton';
+import { StaggerRevealText } from './StaggerRevealText';
 import { TiltCard } from './TiltCard';
 
 interface ContactSectionProps {
@@ -16,6 +30,15 @@ interface ContactSectionProps {
   onNotify: (msg: string) => void;
   onSuccessAudio: () => void;
 }
+
+const SERVICE_ICONS: Record<string, typeof Globe> = {
+  'web-development': Globe,
+  'mobile-applications': Smartphone,
+  'ai-powered-solutions': Cpu,
+  'business-systems': Database,
+  'ui-ux-design': Layers,
+  'digital-transformation': RefreshCw,
+};
 
 export function ContactSection({
   lang,
@@ -140,7 +163,10 @@ export function ContactSection({
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="flex flex-col justify-between gap-6 lg:col-span-5">
             <div>
-              <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-cyan-400 uppercase">
+              <div
+                className="font-mono-tech text-xs font-semibold tracking-[0.25em] uppercase"
+                style={{ color: 'var(--accent-cyan)' }}
+              >
                 {t.contact.kicker}
               </div>
 
@@ -150,7 +176,7 @@ export function ContactSection({
                 }`}
                 style={{ color: 'var(--text-heading)' }}
               >
-                {t.contact.title}
+                <StaggerRevealText text={t.contact.title} visible={visible} gradient />
               </h2>
 
               <p
@@ -162,7 +188,6 @@ export function ContactSection({
                 {t.contact.subtitle}
               </p>
 
-              {/* Direct Email Card */}
               <div className="glass-surface mt-7 flex items-center justify-between gap-3 rounded-2xl p-4">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-blue-400">
@@ -198,7 +223,6 @@ export function ContactSection({
                 </button>
               </div>
 
-              {/* WhatsApp Link */}
               {cleanWaDigits && (
                 <div className="glass-surface mt-3 flex items-center justify-between gap-3 rounded-2xl p-4">
                   <div className="flex min-w-0 items-center gap-3">
@@ -306,7 +330,7 @@ export function ContactSection({
 
                     <a
                       href={buildMailtoHref(submittedPayload)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-5 py-3 text-xs font-bold text-slate-950"
+                      className="theme-gradient-btn inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-bold text-slate-950"
                     >
                       <Mail className="h-4 w-4" />
                       <span>{t.contact.form.sendEmail}</span>
@@ -333,6 +357,50 @@ export function ContactSection({
                       {errorMsg}
                     </div>
                   )}
+
+                  {/* Interactive Service Pills */}
+                  <div>
+                    <label
+                      className={`mb-2 block text-xs font-semibold ${
+                        lang === 'ar' ? 'font-arabic' : ''
+                      }`}
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      {t.contact.form.service} *
+                    </label>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {SERVICE_ITEMS.map((srv) => {
+                        const Icon = SERVICE_ICONS[srv.id] || Globe;
+                        const active = serviceType === srv.titleEn;
+                        return (
+                          <button
+                            key={srv.id}
+                            type="button"
+                            onClick={() => setServiceType(srv.titleEn)}
+                            className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-start text-xs font-semibold transition-all ${
+                              lang === 'ar' ? 'font-arabic' : ''
+                            } ${
+                              active
+                                ? 'border-cyan-400/60 bg-slate-500/20 shadow-[0_0_20px_var(--glow-cyan)]'
+                                : 'border-slate-500/20 bg-slate-500/5 hover:border-slate-400/40'
+                            }`}
+                            style={{
+                              color: active ? 'var(--accent-cyan)' : 'var(--text-secondary)',
+                              borderColor: active ? 'var(--accent-cyan)' : undefined,
+                            }}
+                          >
+                            <Icon
+                              className="h-3.5 w-3.5 shrink-0"
+                              style={{ color: active ? 'var(--accent-cyan)' : srv.accent }}
+                            />
+                            <span className="truncate">
+                              {lang === 'ar' ? srv.titleAr : srv.titleEn}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
@@ -401,42 +469,16 @@ export function ContactSection({
                         }`}
                         style={{ color: 'var(--text-secondary)' }}
                       >
-                        {t.contact.form.service} *
+                        {t.contact.form.budget}
                       </label>
-                      <select
-                        value={serviceType}
-                        onChange={(e) => setServiceType(e.target.value)}
+                      <input
+                        type="text"
+                        value={budget}
+                        onChange={(e) => setBudget(e.target.value)}
+                        placeholder={t.contact.form.budgetPh}
                         className="glass-input w-full rounded-xl px-4 py-3 text-sm"
-                      >
-                        {SERVICE_ITEMS.map((srv) => (
-                          <option
-                            key={srv.id}
-                            value={srv.titleEn}
-                            className="bg-slate-900 text-slate-100"
-                          >
-                            {lang === 'ar' ? `${srv.titleEn} — ${srv.titleAr}` : srv.titleEn}
-                          </option>
-                        ))}
-                      </select>
+                      />
                     </div>
-                  </div>
-
-                  <div>
-                    <label
-                      className={`mb-1.5 block text-xs font-semibold ${
-                        lang === 'ar' ? 'font-arabic' : ''
-                      }`}
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      {t.contact.form.budget}
-                    </label>
-                    <input
-                      type="text"
-                      value={budget}
-                      onChange={(e) => setBudget(e.target.value)}
-                      placeholder={t.contact.form.budgetPh}
-                      className="glass-input w-full rounded-xl px-4 py-3 text-sm"
-                    />
                   </div>
 
                   <div>
@@ -461,7 +503,7 @@ export function ContactSection({
                   <MagneticButton
                     type="submit"
                     cursorLabel="Send"
-                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(34,211,238,0.28)] transition hover:opacity-95"
+                    className="theme-gradient-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-slate-950"
                   >
                     <Send className="h-4 w-4" />
                     <span>{submitting ? '...' : t.contact.form.submit}</span>
@@ -472,7 +514,6 @@ export function ContactSection({
           </div>
         </div>
 
-        {/* Footer */}
         <footer className="mt-20 flex flex-wrap items-center justify-between gap-4 border-t border-slate-500/20 pt-8 text-xs">
           <div className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
             © {new Date().getFullYear()} {t.footer.rights}

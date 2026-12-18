@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { WORKFLOW_STEPS, type LangCode } from '../data/studioStore';
 import { useReveal } from '../hooks/useReveal';
 import { getCopy } from '../i18n/translations';
+import { StaggerRevealText } from './StaggerRevealText';
 import { TiltCard } from './TiltCard';
 
 interface WorkflowSectionProps {
@@ -24,7 +25,10 @@ export function WorkflowSection({ lang }: WorkflowSectionProps) {
       >
         <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-violet-400 uppercase">
+            <div
+              className="font-mono-tech text-xs font-semibold tracking-[0.25em] uppercase"
+              style={{ color: 'var(--accent-cyan)' }}
+            >
               {t.workflow.kicker}
             </div>
             <h2
@@ -33,7 +37,7 @@ export function WorkflowSection({ lang }: WorkflowSectionProps) {
               }`}
               style={{ color: 'var(--text-heading)' }}
             >
-              {t.workflow.title}
+              <StaggerRevealText text={t.workflow.title} visible={visible} gradient />
             </h2>
             <p
               className={`mt-3 text-sm leading-relaxed sm:text-base ${
@@ -45,7 +49,6 @@ export function WorkflowSection({ lang }: WorkflowSectionProps) {
             </p>
           </div>
 
-          {/* Active Stage Callout Pill */}
           <div className="glass-surface inline-flex items-center gap-3 self-start rounded-2xl px-4 py-3 lg:self-auto">
             <span
               className="flex h-8 w-8 items-center justify-center rounded-xl font-mono-tech text-xs font-bold text-slate-950"
@@ -54,7 +57,10 @@ export function WorkflowSection({ lang }: WorkflowSectionProps) {
               {activeStep.step}
             </span>
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              <div
+                className="text-[10px] font-semibold uppercase tracking-wider"
+                style={{ color: 'var(--text-muted)' }}
+              >
                 {t.workflow.activeLabel}
               </div>
               <div className="font-display text-xs font-bold" style={{ color: 'var(--text-heading)' }}>
@@ -64,7 +70,6 @@ export function WorkflowSection({ lang }: WorkflowSectionProps) {
           </div>
         </div>
 
-        {/* 6 Interactive Workflow Stage Cards */}
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {WORKFLOW_STEPS.map((stage, idx) => {
             const isSelected = idx === activeIdx;

@@ -2,6 +2,7 @@ import { Compass, Cpu, Layers, ShieldCheck } from 'lucide-react';
 import type { LangCode } from '../data/studioStore';
 import { useReveal } from '../hooks/useReveal';
 import { getCopy } from '../i18n/translations';
+import { StaggerRevealText } from './StaggerRevealText';
 import { TiltCard } from './TiltCard';
 
 interface AboutSectionProps {
@@ -24,7 +25,10 @@ export function AboutSection({ lang }: AboutSectionProps) {
         <div className="grid items-start gap-8 lg:grid-cols-12">
           {/* Brand Narrative */}
           <div className="lg:col-span-7">
-            <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-violet-400 uppercase">
+            <div
+              className="font-mono-tech text-xs font-semibold tracking-[0.25em] uppercase"
+              style={{ color: 'var(--accent-cyan)' }}
+            >
               {t.about.kicker}
             </div>
 
@@ -32,7 +36,7 @@ export function AboutSection({ lang }: AboutSectionProps) {
               className="mt-4 font-display text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl"
               style={{ color: 'var(--text-heading)' }}
             >
-              {t.about.title}
+              <StaggerRevealText text={t.about.title} visible={visible} gradient />
             </h2>
 
             <div className="mt-6 space-y-4">

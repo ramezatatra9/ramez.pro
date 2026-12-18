@@ -4,13 +4,17 @@ import type { LangCode } from '../data/studioStore';
 import { getCopy, HERO_ROLES } from '../i18n/translations';
 import { MagneticButton } from './MagneticButton';
 
-interface HeroSectionProps {
+export function HeroSection({
+  lang,
+  scrollProgress,
+  onNavigate,
+  onGemBurst,
+}: {
   lang: LangCode;
   scrollProgress: number;
   onNavigate: (id: string) => void;
-}
-
-export function HeroSection({ lang, scrollProgress, onNavigate }: HeroSectionProps) {
+  onGemBurst?: () => void;
+}) {
   const [roleIdx, setRoleIdx] = useState(0);
   const t = getCopy(lang);
   const roles = HERO_ROLES[lang];
@@ -30,6 +34,7 @@ export function HeroSection({ lang, scrollProgress, onNavigate }: HeroSectionPro
   return (
     <section
       id="hero"
+      onDoubleClick={() => onGemBurst?.()}
       className="relative flex min-h-screen flex-col justify-between px-5 pt-32 pb-8 sm:px-8 md:justify-center md:pt-28 md:pb-12"
     >
       <div
@@ -74,9 +79,7 @@ export function HeroSection({ lang, scrollProgress, onNavigate }: HeroSectionPro
             }`}
             style={{ color: 'var(--text-heading)' }}
           >
-            <span className="block bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent">
-              {t.hero.headlineMain}
-            </span>
+            <span className="theme-gradient-text block">{t.hero.headlineMain}</span>
             <span
               className={`mt-2.5 block text-lg font-semibold sm:mt-3 sm:text-2xl lg:text-3xl ${
                 lang === 'ar' ? 'font-display' : 'font-arabic'
@@ -100,7 +103,7 @@ export function HeroSection({ lang, scrollProgress, onNavigate }: HeroSectionPro
             <MagneticButton
               onClick={() => onNavigate('projects')}
               cursorLabel="Explore"
-              className="group inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-6 py-3.5 text-xs font-bold text-slate-950 shadow-[0_0_28px_rgba(34,211,238,0.3)] transition hover:shadow-[0_0_44px_rgba(59,130,246,0.48)] sm:px-7 sm:py-4 sm:text-sm"
+              className="theme-gradient-btn group inline-flex cursor-pointer items-center gap-2 rounded-2xl px-6 py-3.5 text-xs font-bold text-slate-950 sm:px-7 sm:py-4 sm:text-sm"
             >
               <span>{t.hero.ctaPrimary}</span>
               <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5 rtl:rotate-90" />
@@ -117,8 +120,12 @@ export function HeroSection({ lang, scrollProgress, onNavigate }: HeroSectionPro
         </div>
       </div>
 
-      {/* Dedicated clean visual pocket on mobile so 3D R & crystal gems sit below buttons without text overlap */}
-      <div aria-hidden="true" className="h-52 w-full md:hidden" />
+      {/* Dedicated clean visual pocket on mobile (tap to pulse crystal gems) */}
+      <div
+        aria-hidden="true"
+        onClick={() => onGemBurst?.()}
+        className="h-52 w-full cursor-pointer md:hidden"
+      />
 
       {/* Bottom Scroll & Pointer Hint */}
       <div

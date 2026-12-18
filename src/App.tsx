@@ -321,7 +321,7 @@ export function App() {
 
       {/* Harmonized Cursor Lens + Ambient Spotlight + Click Ripple */}
       <CursorSpotlight palette={activePalette} />
-      <ClickRipple onBurst={() => worldRef.current?.triggerPulse()} />
+      <ClickRipple onBurst={() => worldRef.current?.triggerPulse(1.1)} />
 
       {/* Refined Brand Reveal on Entry / Refresh */}
       {!entered && <EntranceScreen lang={lang} onDone={handleFinishIntro} />}
@@ -393,6 +393,10 @@ export function App() {
             lang={lang}
             scrollProgress={scrollProgress}
             onNavigate={handleNavigateSection}
+            onGemBurst={() => {
+              worldRef.current?.triggerPulse(1.45);
+              audioRef.current?.playChime(783.99);
+            }}
           />
           <ServicesSection lang={lang} />
           <ProjectsSection

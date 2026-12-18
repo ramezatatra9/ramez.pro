@@ -2,6 +2,7 @@ import { SERVICE_ITEMS, type LangCode } from '../data/studioStore';
 import { useReveal } from '../hooks/useReveal';
 import { getCopy } from '../i18n/translations';
 import { Service3DIcon } from './Service3DIcon';
+import { StaggerRevealText } from './StaggerRevealText';
 import { TiltCard } from './TiltCard';
 
 interface ServicesSectionProps {
@@ -21,7 +22,10 @@ export function ServicesSection({ lang }: ServicesSectionProps) {
         }`}
       >
         <div className="mb-12 max-w-2xl">
-          <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-cyan-400 uppercase">
+          <div
+            className="font-mono-tech text-xs font-semibold tracking-[0.25em] uppercase"
+            style={{ color: 'var(--accent-cyan)' }}
+          >
             {t.services.kicker}
           </div>
           <h2
@@ -30,7 +34,7 @@ export function ServicesSection({ lang }: ServicesSectionProps) {
             }`}
             style={{ color: 'var(--text-heading)' }}
           >
-            {t.services.title}
+            <StaggerRevealText text={t.services.title} visible={visible} gradient />
           </h2>
           <p
             className={`mt-4 text-sm leading-relaxed sm:text-base ${
