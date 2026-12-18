@@ -4,9 +4,9 @@
 [data-theme="dark"] {
   --bg-primary: #040814;
   --bg-secondary: #080f24;
-  --bg-elevated: rgba(11, 18, 38, 0.72);
-  --bg-glass: rgba(10, 17, 38, 0.56);
-  --bg-glass-strong: rgba(8, 14, 32, 0.84);
+  --bg-elevated: rgba(11, 18, 38, 0.78);
+  --bg-glass: rgba(10, 17, 38, 0.62);
+  --bg-glass-strong: rgba(8, 14, 32, 0.88);
   --bg-glass-subtle: rgba(255, 255, 255, 0.04);
   --border-glass: rgba(148, 163, 184, 0.16);
   --border-glass-hover: rgba(56, 189, 248, 0.45);
@@ -17,21 +17,21 @@
   --accent-blue: #3b82f6;
   --accent-violet: #8b5cf6;
   --accent-cyan: #22d3ee;
-  --glow-blue: rgba(37, 99, 235, 0.24);
-  --glow-violet: rgba(139, 92, 246, 0.22);
-  --glow-cyan: rgba(34, 211, 238, 0.18);
-  --shadow-glass: 0 24px 60px -18px rgba(2, 6, 23, 0.8);
-  --specular-edge: rgba(255, 255, 255, 0.18);
-  --noise-dot: rgba(255, 255, 255, 0.04);
+  --glow-blue: rgba(37, 99, 235, 0.22);
+  --glow-violet: rgba(139, 92, 246, 0.2);
+  --glow-cyan: rgba(34, 211, 238, 0.16);
+  --shadow-glass: 0 20px 50px -18px rgba(2, 6, 23, 0.75);
+  --specular-edge: rgba(255, 255, 255, 0.16);
+  --noise-dot: rgba(255, 255, 255, 0.035);
   --scrollbar-track: #040814;
 }
 
 [data-theme="light"] {
   --bg-primary: #f3f6fc;
   --bg-secondary: #e8eef9;
-  --bg-elevated: rgba(255, 255, 255, 0.76);
-  --bg-glass: rgba(255, 255, 255, 0.68);
-  --bg-glass-strong: rgba(255, 255, 255, 0.9);
+  --bg-elevated: rgba(255, 255, 255, 0.82);
+  --bg-glass: rgba(255, 255, 255, 0.74);
+  --bg-glass-strong: rgba(255, 255, 255, 0.92);
   --bg-glass-subtle: rgba(15, 23, 42, 0.04);
   --border-glass: rgba(59, 130, 246, 0.18);
   --border-glass-hover: rgba(139, 92, 246, 0.45);
@@ -45,9 +45,9 @@
   --glow-blue: rgba(59, 130, 246, 0.14);
   --glow-violet: rgba(139, 92, 246, 0.12);
   --glow-cyan: rgba(6, 182, 212, 0.12);
-  --shadow-glass: 0 24px 55px -20px rgba(15, 23, 42, 0.14);
+  --shadow-glass: 0 18px 45px -20px rgba(15, 23, 42, 0.14);
   --specular-edge: rgba(255, 255, 255, 0.9);
-  --noise-dot: rgba(15, 23, 42, 0.035);
+  --noise-dot: rgba(15, 23, 42, 0.03);
   --scrollbar-track: #eaf0fa;
 }
 
@@ -63,7 +63,7 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 500ms ease, color 400ms ease;
+    transition: background-color 400ms ease, color 350ms ease;
   }
 
   html[dir="rtl"] body {
@@ -90,15 +90,15 @@ html[dir="rtl"] .font-display {
   line-height: 1.8;
 }
 
-/* Premium Glassmorphism Primitives */
+/* Desktop Premium Glassmorphism */
 .glass-surface {
   background: var(--bg-glass);
   border: 1px solid var(--border-glass);
   box-shadow:
     var(--shadow-glass),
     inset 0 1px 0 0 var(--specular-edge);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
 }
 
 .glass-surface-strong {
@@ -107,8 +107,23 @@ html[dir="rtl"] .font-display {
   box-shadow:
     var(--shadow-glass),
     inset 0 1px 0 0 var(--specular-edge);
-  backdrop-filter: blur(26px) saturate(150%);
-  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Mobile Performance Optimization: skip heavy multi-card backdrop-filter GPU passes on small viewports */
+@media (max-width: 767px) {
+  .glass-surface {
+    background: var(--bg-glass-strong);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 10px 26px -14px rgba(2, 6, 23, 0.55);
+  }
+
+  .glass-surface-strong {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
 }
 
 .glass-input {
@@ -138,19 +153,17 @@ html[dir="rtl"] .font-display {
   border-radius: 9999px;
 }
 
-/* Subtle micro-dot texture */
 .noise-overlay {
   background-image: radial-gradient(var(--noise-dot) 1px, transparent 0);
   background-size: 26px 26px;
 }
 
-/* Floating & ambient pulse keyframes */
 @keyframes floatSlow {
   0%, 100% {
     transform: translate3d(0, 0px, 0);
   }
   50% {
-    transform: translate3d(0, -10px, 0);
+    transform: translate3d(0, -8px, 0);
   }
 }
 
@@ -172,15 +185,6 @@ html[dir="rtl"] .font-display {
   }
 }
 
-@keyframes shimmerSweep {
-  0% {
-    transform: translateX(-120%) skewX(-18deg);
-  }
-  100% {
-    transform: translateX(220%) skewX(-18deg);
-  }
-}
-
 .animate-float-slow {
   animation: floatSlow 5.5s ease-in-out infinite;
 }
@@ -193,7 +197,6 @@ html[dir="rtl"] .font-display {
   animation: orbitSpinReverse 18s linear infinite;
 }
 
-/* Perspective helper for 3D icons */
 .perspective-800 {
   perspective: 800px;
 }
@@ -202,7 +205,6 @@ html[dir="rtl"] .font-display {
   transform-style: preserve-3d;
 }
 
-/* Reduced Motion respect */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

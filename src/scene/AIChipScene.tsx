@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { ThemeMode } from '../data/studioStore';
-import { isLowPowerDevice, isWebGLAvailable, prefersReducedMotion } from '../utils/performance';
+import {
+  isLowPowerDevice,
+  isMobileOrTouch,
+  isWebGLAvailable,
+  prefersReducedMotion,
+} from '../utils/performance';
 
 interface AIChipSceneProps {
   theme: ThemeMode;
@@ -9,29 +14,29 @@ interface AIChipSceneProps {
 
 export default function AIChipScene({ theme }: AIChipSceneProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const [fallback, setFallback] = useState(false);
+  // On mobile/low-power devices, use the crisp zero-lag 3D-styled CSS/SVG AI Chip
+  // instead of opening a second WebGL context alongside HeroWorld.
+  const [useLightweightFallback, setUseLightweightFallback] = useState(
+    () => isMobileOrTouch() || isLowPowerDevice() || !isWebGLAvailable(),
+  );
 
   useEffect(() => {
-    if (!isWebGLAvailable()) {
-      setFallback(true);
-      return;
-    }
+    if (useLightweightFallback) return;
 
     const host = hostRef.current;
     if (!host) return;
 
     const reducedMotion = prefersReducedMotion();
-    const lowPower = isLowPowerDevice();
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !lowPower,
+        antialias: true,
         alpha: true,
-        powerPreference: lowPower ? 'low-power' : 'high-performance',
+        powerPreference: 'high-performance',
       });
     } catch {
-      setFallback(true);
+      setUseLightweightFallback(true);
       return;
     }
 
@@ -44,12 +49,11 @@ export default function AIChipScene({ theme }: AIChipSceneProps) {
     camera.lookAt(0, 0, 0);
 
     renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.3 : 1.8));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     host.appendChild(renderer.domElement);
 
-    // Lighting
-    const ambient = new THREE.AmbientLight('#c7d2fe', theme === 'dark' ? 0.9 : 1.4);
+    const ambient = new THREE.AmbientLight('#c7d2fe', theme === 'dark' ? 0.95 : 1.5);
     scene.add(ambient);
 
     const blueLight = new THREE.PointLight('#3b82f6', 18, 18);
@@ -66,41 +70,41 @@ export default function AIChipScene({ theme }: AIChipSceneProps) {
 
     const chipGroup = new THREE.Group();
 
-    // Base PCB Substrate
-    const substrateGeo = new THREE.BoxGeometry(2.5, 0.18, 2.5);
-    const substrateMat = new THREE.MeshPhysicalMaterial({
-      color: theme === 'dark' ? '#0b1530' : '#dbeafe',
-      metalness: 0.7,
-      roughness: 0.25,
-      clearcoat: 0.8,
-    });
-    const substrate = new THREE.Mesh(substrateGeo, substrateMat);
+    const substrate = new THREE.Mesh(
+      new THREE.BoxGeometry(2.5, 0.18, 2.5),
+      new THREE.MeshPhysicalMaterial({
+        color: theme === 'dark' ? '#0b1530' : '#dbeafe',
+        metalness: 0.72,
+        roughness: 0.25,
+        clearcoat: 0.8,
+      }),
+    );
     chipGroup.add(substrate);
 
-    // Glass Die Cover
+    // Translucent glass die cover (single fast pass, no extra transmission FBO pass)
     const glassDie = new THREE.Mesh(
       new THREE.BoxGeometry(1.55, 0.24, 1.55),
       new THREE.MeshPhysicalMaterial({
         color: '#93c5fd',
-        metalness: 0.1,
+        metalness: 0.15,
         roughness: 0.08,
-        transmission: lowPower ? 0.3 : 0.72,
         transparent: true,
-        opacity: 0.85,
-        ior: 1.45,
+        opacity: 0.42,
+        depthWrite: false,
         clearcoat: 1,
       }),
     );
     glassDie.position.y = 0.14;
     chipGroup.add(glassDie);
 
-    // Glowing AI Neural Core
-    const coreMat = new THREE.MeshBasicMaterial({
-      color: '#22d3ee',
-      transparent: true,
-      opacity: 0.9,
-    });
-    const coreMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 1), coreMat);
+    const coreMesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.42, 1),
+      new THREE.MeshBasicMaterial({
+        color: '#22d3ee',
+        transparent: true,
+        opacity: 0.92,
+      }),
+    );
     coreMesh.position.y = 0.34;
     chipGroup.add(coreMesh);
 
@@ -116,7 +120,6 @@ export default function AIChipScene({ theme }: AIChipSceneProps) {
     coreWire.position.y = 0.34;
     chipGroup.add(coreWire);
 
-    // Metallic/Glowing Pins along all 4 sides
     const pinGeo = new THREE.BoxGeometry(0.08, 0.07, 0.34);
     const pinMatCyan = new THREE.MeshBasicMaterial({ color: '#22d3ee' });
     const pinMatViolet = new THREE.MeshBasicMaterial({ color: '#a855f7' });
@@ -144,9 +147,8 @@ export default function AIChipScene({ theme }: AIChipSceneProps) {
       chipGroup.add(pinW);
     }
 
-    // Orbiting Holographic Ring
     const haloRing = new THREE.Mesh(
-      new THREE.TorusGeometry(1.75, 0.02, 12, 80),
+      new THREE.TorusGeometry(1.75, 0.02, 10, 72),
       new THREE.MeshBasicMaterial({
         color: '#38bdf8',
         transparent: true,
@@ -157,7 +159,7 @@ export default function AIChipScene({ theme }: AIChipSceneProps) {
     chipGroup.add(haloRing);
 
     const haloRing2 = new THREE.Mesh(
-      new THREE.TorusGeometry(1.98, 0.014, 12, 80),
+      new THREE.TorusGeometry(1.98, 0.014, 10, 72),
       new THREE.MeshBasicMaterial({
         color: '#a855f7',
         transparent: true,
@@ -182,7 +184,7 @@ export default function AIChipScene({ theme }: AIChipSceneProps) {
       pointerX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointerY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
     };
-    host.addEventListener('pointermove', onPointerMove);
+    host.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const onResize = () => {
       const nw = host.clientWidth || 380;
@@ -191,7 +193,7 @@ export default function AIChipScene({ theme }: AIChipSceneProps) {
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
     };
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', onResize, { passive: true });
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -249,16 +251,16 @@ export default function AIChipScene({ theme }: AIChipSceneProps) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [theme]);
+  }, [theme, useLightweightFallback]);
 
-  if (fallback) {
+  if (useLightweightFallback) {
     return (
-      <div className="relative flex h-80 w-full items-center justify-center sm:h-96">
-        <div className="relative flex h-52 w-52 items-center justify-center rounded-3xl border border-cyan-400/40 bg-gradient-to-br from-blue-500/20 via-violet-500/20 to-cyan-400/20 shadow-[0_0_60px_rgba(34,211,238,0.28)] backdrop-blur-xl">
+      <div className="relative flex h-72 w-full items-center justify-center sm:h-96">
+        <div className="relative flex h-44 w-44 items-center justify-center rounded-3xl border border-cyan-400/45 bg-gradient-to-br from-blue-500/20 via-violet-500/20 to-cyan-400/20 shadow-[0_0_50px_rgba(34,211,238,0.28)] animate-float-slow">
           <div className="absolute -inset-6 rounded-full border border-cyan-400/25 animate-orbit-slow" />
           <div className="absolute -inset-12 rounded-full border border-violet-400/20 animate-orbit-reverse" />
           <div className="text-center">
-            <div className="font-mono-tech text-xs tracking-widest text-cyan-300">AI CORE</div>
+            <div className="font-mono-tech text-[11px] tracking-widest text-cyan-300">AI CORE</div>
             <div className="font-display text-4xl font-extrabold bg-gradient-to-r from-cyan-300 via-blue-300 to-violet-300 bg-clip-text text-transparent">
               ~85%
             </div>

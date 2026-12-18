@@ -38,33 +38,14 @@ export interface ProgressStatItem {
   accent: string;
 }
 
-export interface ProjectInquiry {
-  id: string;
-  createdAt: string;
-  name: string;
-  email: string;
-  phone: string;
-  serviceType: string;
-  description: string;
-  budget: string;
-  status: 'new' | 'reviewed' | 'archived';
-}
-
 export interface StudioContactConfig {
   email: string;
-  whatsappNumber: string; // digits with country code, e.g. 97059... or empty if not yet set
+  whatsappNumber: string;
   githubUrl: string;
   linkedinUrl: string;
   xUrl: string;
   instagramUrl: string;
-  webhookUrl: string; // optional Formspree / custom POST endpoint
-}
-
-export interface StudioState {
-  projects: StudioProject[];
-  progressStats: ProgressStatItem[];
-  inquiries: ProjectInquiry[];
-  contact: StudioContactConfig;
+  webhookUrl: string;
 }
 
 export const SERVICE_ITEMS = [
@@ -74,7 +55,7 @@ export const SERVICE_ITEMS = [
     titleEn: 'Web Development',
     titleAr: 'تطوير المواقع والمنصات',
     descEn:
-      'High-speed websites, digital storefronts, and tailored web platforms engineered with modern frameworks and responsive 3D polish.',
+      'High-speed websites, digital storefronts, and tailored web platforms engineered with modern frameworks and responsive polish.',
     descAr: 'تطوير المواقع الإلكترونية والمتاجر والمنصات الرقمية.',
     accent: '#3b82f6',
     secondary: '#22d3ee',
@@ -146,7 +127,6 @@ export const WORKFLOW_STEPS = [
   {
     step: '01',
     titleEn: 'Idea & Discovery',
-    titleAr: 'Idea & Discovery',
     subtitleAr: 'فهم الفكرة وتحديد الأهداف والمتطلبات.',
     subtitleEn:
       'Understanding the core idea, target users, business goals, and practical requirements before writing a line of code.',
@@ -155,7 +135,6 @@ export const WORKFLOW_STEPS = [
   {
     step: '02',
     titleEn: 'AI-Assisted Planning',
-    titleAr: 'AI-Assisted Planning',
     subtitleAr: 'الاستفادة من الذكاء الاصطناعي في تحليل المتطلبات ووضع التصور.',
     subtitleEn:
       'Leveraging AI tools to analyze requirements, structure user flows, plan data models, and map out the architecture.',
@@ -164,7 +143,6 @@ export const WORKFLOW_STEPS = [
   {
     step: '03',
     titleEn: 'Design & Creation',
-    titleAr: 'Design & Creation',
     subtitleAr: 'تصميم الواجهات وبناء المنتج باستخدام الأدوات والتقنيات المناسبة.',
     subtitleEn:
       'Crafting modern interfaces and generating production components through guided AI-assisted development and modern frameworks.',
@@ -173,7 +151,6 @@ export const WORKFLOW_STEPS = [
   {
     step: '04',
     titleEn: 'Integration',
-    titleAr: 'Integration',
     subtitleAr: 'ربط قواعد البيانات والخدمات والأنظمة المختلفة.',
     subtitleEn:
       'Connecting databases, APIs, external services, authentication, and payment or messaging layers into one cohesive system.',
@@ -182,7 +159,6 @@ export const WORKFLOW_STEPS = [
   {
     step: '05',
     titleEn: 'Testing & Refinement',
-    titleAr: 'Testing & Refinement',
     subtitleAr: 'اختبار الوظائف ومراجعة النتائج وتحسين المنتج.',
     subtitleEn:
       'Manually testing features, reviewing AI-generated output line by line, fixing edge cases, and refining speed and usability.',
@@ -191,7 +167,6 @@ export const WORKFLOW_STEPS = [
   {
     step: '06',
     titleEn: 'Launch & Support',
-    titleAr: 'Launch & Support',
     subtitleAr: 'إطلاق المشروع وتقديم الدعم والتحديثات المتفق عليها.',
     subtitleEn:
       'Deploying the finished product cleanly and providing agreed post-launch updates, monitoring, and iteration support.',
@@ -199,77 +174,65 @@ export const WORKFLOW_STEPS = [
   },
 ] as const;
 
-export const DEFAULT_PROGRESS_STATS: ProgressStatItem[] = [
-  {
-    id: 'ai-contribution',
-    enabled: true,
-    mode: 'number',
-    numericValue: 85,
-    prefix: '~',
-    suffix: '%',
-    textEn: '~85%',
-    textAr: '~85%',
-    labelEn: 'AI-Assisted Production Share',
-    labelAr: 'نسبة مساهمة الذكاء الاصطناعي بالإنتاج',
-    accent: '#22d3ee',
-  },
-  {
-    id: 'workflow-stages',
-    enabled: true,
-    mode: 'number',
-    numericValue: 6,
-    prefix: '',
-    suffix: '',
-    textEn: '6',
-    textAr: '6',
-    labelEn: 'Structured Delivery Phases',
-    labelAr: 'مراحل عمل منظمة من الفكرة للإطلاق',
-    accent: '#3b82f6',
-  },
-  {
-    id: 'studio-transparency',
-    enabled: true,
-    mode: 'descriptor',
-    numericValue: 1,
-    prefix: '< ',
-    suffix: ' yr',
-    textEn: '< 1 Year',
-    textAr: 'أقل من سنة',
-    labelEn: 'Hands-On Practical Studio Stage',
-    labelAr: 'خبرة عملية حديثة وشفافة',
-    accent: '#8b5cf6',
-  },
-  {
-    id: 'bilingual-craft',
-    enabled: true,
-    mode: 'descriptor',
-    numericValue: 2,
-    textEn: 'AR · EN',
-    textAr: 'عربي · EN',
-    labelEn: 'Full RTL & LTR Experience',
-    labelAr: 'دعم متكامل للغتين العربية والإنجليزية',
-    accent: '#06b6d4',
-  },
-  {
-    id: 'shipped-projects',
-    enabled: false, // Hidden by default until the studio owner enters verified real numbers
-    mode: 'number',
-    numericValue: 0,
-    suffix: '+',
-    textEn: '0',
-    textAr: '0',
-    labelEn: 'Published Studio Projects',
-    labelAr: 'المشاريع المنشورة والموثقة',
-    accent: '#a855f7',
-  },
-];
-
-export const DEFAULT_STUDIO_STATE: StudioState = {
-  // Intentionally empty so no fake/placeholder projects are presented as real work.
-  // Real projects added via the Studio Dashboard (or updated here) appear immediately.
+export const STUDIO_CONFIG: {
+  projects: StudioProject[];
+  progressStats: ProgressStatItem[];
+  contact: StudioContactConfig;
+} = {
+  // Real verified projects can be added directly to this array when ready.
   projects: [],
-  progressStats: DEFAULT_PROGRESS_STATS,
-  inquiries: [],
+
+  progressStats: [
+    {
+      id: 'ai-contribution',
+      enabled: true,
+      mode: 'number',
+      numericValue: 85,
+      prefix: '~',
+      suffix: '%',
+      textEn: '~85%',
+      textAr: '~85%',
+      labelEn: 'AI-Assisted Production Share',
+      labelAr: 'نسبة مساهمة الذكاء الاصطناعي بالإنتاج',
+      accent: '#22d3ee',
+    },
+    {
+      id: 'workflow-stages',
+      enabled: true,
+      mode: 'number',
+      numericValue: 6,
+      prefix: '',
+      suffix: '',
+      textEn: '6',
+      textAr: '6',
+      labelEn: 'Structured Delivery Phases',
+      labelAr: 'مراحل عمل منظمة من الفكرة للإطلاق',
+      accent: '#3b82f6',
+    },
+    {
+      id: 'studio-transparency',
+      enabled: true,
+      mode: 'descriptor',
+      numericValue: 1,
+      textEn: '< 1 Year',
+      textAr: 'أقل من سنة',
+      labelEn: 'Hands-On Practical Studio Stage',
+      labelAr: 'خبرة عملية حديثة وشفافة',
+      accent: '#8b5cf6',
+    },
+    {
+      id: 'bilingual-craft',
+      enabled: true,
+      mode: 'descriptor',
+      numericValue: 2,
+      textEn: 'AR · EN',
+      textAr: 'عربي · EN',
+      labelEn: 'Full RTL & LTR Experience',
+      labelAr: 'دعم متكامل للغتين العربية والإنجليزية',
+      accent: '#06b6d4',
+    },
+  ],
+
   contact: {
     email: 'hello@ramez.pro',
     whatsappNumber: '',
@@ -280,45 +243,3 @@ export const DEFAULT_STUDIO_STATE: StudioState = {
     webhookUrl: '',
   },
 };
-
-const STORAGE_KEY = 'ramez_pro_studio_v1';
-
-export function loadStudioState(): StudioState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_STUDIO_STATE;
-    const parsed = JSON.parse(raw) as Partial<StudioState>;
-    return {
-      projects: Array.isArray(parsed.projects) ? parsed.projects : DEFAULT_STUDIO_STATE.projects,
-      progressStats:
-        Array.isArray(parsed.progressStats) && parsed.progressStats.length > 0
-          ? parsed.progressStats
-          : DEFAULT_STUDIO_STATE.progressStats,
-      inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
-      contact: {
-        ...DEFAULT_STUDIO_STATE.contact,
-        ...(parsed.contact || {}),
-      },
-    };
-  } catch {
-    return DEFAULT_STUDIO_STATE;
-  }
-}
-
-export function saveStudioState(state: StudioState): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota errors gracefully
-  }
-}
-
-export function slugifyProjectTitle(title: string): string {
-  const base = title
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
-  return base || `project-${Date.now().toString(36)}`;
-}

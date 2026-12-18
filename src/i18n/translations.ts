@@ -1,11 +1,26 @@
 import type { LangCode } from '../data/studioStore';
 
+export const HERO_ROLES = {
+  en: [
+    'AI-Assisted Software Engineering',
+    'Full-Stack Web & Mobile Systems',
+    'Interactive 3D & Modern UI',
+    'Smart Automation & APIs',
+  ],
+  ar: [
+    'تطوير البرمجيات بالذكاء الاصطناعي',
+    'تطوير المواقع والتطبيقات المتكاملة',
+    'بناء الأنظمة الذكية والواجهات الحديثة',
+    'هندسة الحلول الرقمية التفاعلية',
+  ],
+} as const;
+
 export const COPY = {
   en: {
     brandName: 'Ramez Pro',
     brandDomain: 'ramez.pro',
     brandSpecialty: 'AI-Powered Digital Solutions & Software Studio',
-    brandBadge: 'AI-ASSISTED DIGITAL STUDIO',
+    brandBadge: 'AI-POWERED SOFTWARE STUDIO',
     nav: {
       home: 'Home',
       services: 'Services',
@@ -14,19 +29,18 @@ export const COPY = {
       ai: 'AI Engine',
       about: 'About',
       contact: 'Contact',
-      dashboard: 'Studio Panel',
     },
     entrance: {
-      eyebrow: 'RAMEZ PRO · RAMEZ MEDIA',
-      title: 'Immersive AI-Powered Digital Studio',
+      eyebrow: 'ramez.pro',
+      title: 'Ramez Pro — Digital Studio',
       subtitle:
-        'Enter an interactive 3D studio built with glassmorphism, spatial motion, and AI-assisted craftsmanship.',
+        'AI-assisted software engineering, modern web & mobile systems, and interactive 3D experiences.',
       enterWithAudio: 'Enter Experience',
       enterSilent: 'Continue Without Audio',
-      loading: 'Initializing 3D Spatial Core',
+      loading: 'Preparing Studio',
     },
     hero: {
-      eyebrow: 'RAMEZ PRO · RAMEZ MEDIA',
+      eyebrow: 'ramez.pro',
       brandLine: 'Ramez Pro',
       headlineMain: 'We Build Intelligent Digital Experiences.',
       headlineSub: 'نحوّل الأفكار إلى تجارب رقمية استثنائية.',
@@ -35,7 +49,7 @@ export const COPY = {
       ctaPrimary: 'Explore Our Work',
       ctaSecondary: 'Start Your Project',
       scrollHint: 'Scroll to navigate the 3D field',
-      pointerHint: 'Move cursor to shift lighting & glass',
+      pointerHint: 'Move cursor to invert & illuminate',
     },
     services: {
       kicker: '01 / OUR SERVICES',
@@ -47,13 +61,11 @@ export const COPY = {
       kicker: '02 / FEATURED PROJECTS',
       title: 'Verified Studio Builds',
       subtitle:
-        'Only real, verified projects managed by Ramez Pro appear here — no placeholder work or fabricated metrics.',
-      manageBtn: 'Manage Projects',
+        'Only real, verified projects built by Ramez Pro appear here — zero placeholder work or fabricated metrics.',
       emptyBadge: 'REAL PORTFOLIO ARCHIVE',
       emptyTitle: 'Ready for Verified Studio Projects',
       emptyDesc:
-        'Ramez Pro strictly showcases authentic builds provided by the studio owner — never invented mockups or fake client claims. Add your first real project from the Studio Panel or commission a new build today.',
-      emptyPrimary: 'Add Real Project in Studio Panel',
+        'Ramez Pro strictly showcases authentic builds — never invented mockups or fake client claims. Real projects will be published right here as they launch, or you can start your own project with us today.',
       emptySecondary: 'Start Your Project',
       viewDetails: 'Open Project Case',
       liveLink: 'Visit Live Project',
@@ -93,8 +105,7 @@ export const COPY = {
       kicker: '05 / OUR PROGRESS',
       title: 'Transparent Studio Pulse',
       subtitle:
-        'Honest indicators reflecting how the studio operates today. Every metric is editable directly from the Studio Control Panel.',
-      editBtn: 'Customize Metrics',
+        'Honest indicators reflecting how the studio operates today — without fabricated numbers or inflated claims.',
       descriptiveBadge: 'Studio Standard',
     },
     about: {
@@ -122,7 +133,7 @@ export const COPY = {
       kicker: "07 / LET'S BUILD SOMETHING AMAZING",
       title: "Let's Build Something Amazing",
       subtitle:
-        'Share your idea or system requirements. Every inquiry goes straight into the Studio Inbox and can be sent immediately via WhatsApp or Email.',
+        'Share your idea or system requirements. Submit the form below to send your project brief directly via WhatsApp or Email.',
       form: {
         name: 'Full Name',
         namePh: 'Your name',
@@ -136,31 +147,30 @@ export const COPY = {
         description: 'Project Description',
         descriptionPh: 'Describe your idea, goals, key features, or timeline...',
         submit: 'Submit Project Request',
-        submittedTitle: 'Request Saved & Ready!',
+        submittedTitle: 'Request Ready to Send!',
         submittedDesc:
-          'Your project inquiry has been recorded in the Ramez Pro Studio Inbox. Choose how you would like to send it immediately:',
+          'Your project details are prepared. Choose your preferred channel to send it directly to Ramez Pro:',
         sendWhatsapp: 'Send via WhatsApp',
         sendEmail: 'Send via Email App',
-        newRequest: 'Submit Another Request',
+        newRequest: 'Write Another Request',
         errorRequired: 'Please complete your name, valid email, phone, and project description.',
       },
       directEmail: 'Direct Email',
       whatsappLabel: 'WhatsApp Studio Line',
-      whatsappNotSet: 'Configure number in Studio Panel',
+      whatsappNotSet: 'Available upon request via email',
       copy: 'Copy',
       copied: 'Copied',
     },
     footer: {
       rights: 'Ramez Pro — AI-Powered Digital Solutions & Software Studio',
       builtWith: 'Built with Three.js, React & AI-Assisted Craft',
-      openPanel: 'Studio Control Panel',
     },
   },
   ar: {
     brandName: 'Ramez Pro',
     brandDomain: 'ramez.pro',
     brandSpecialty: 'حلول رقمية واستوديو برمجيات مدعوم بالذكاء الاصطناعي',
-    brandBadge: 'استوديو رقمي مدعوم بالذكاء الاصطناعي',
+    brandBadge: 'استوديو برمجيات وحلول رقمية بالذكاء الاصطناعي',
     nav: {
       home: 'الرئيسية',
       services: 'الخدمات',
@@ -169,19 +179,18 @@ export const COPY = {
       ai: 'الذكاء الاصطناعي',
       about: 'عنّا',
       contact: 'تواصل معنا',
-      dashboard: 'لوحة التحكم',
     },
     entrance: {
-      eyebrow: 'RAMEZ PRO · RAMEZ MEDIA',
-      title: 'استوديو رقمي تفاعلي مدعوم بالذكاء الاصطناعي',
+      eyebrow: 'ramez.pro',
+      title: 'Ramez Pro — استوديو رقمي',
       subtitle:
-        'ادخل إلى تجربة ثلاثية الأبعاد تجمع بين الزجاج المستقبلي، الحركة السينمائية، والتطوير المدعوم بالذكاء الاصطناعي.',
+        'تطوير برمجيات بالذكاء الاصطناعي، مواقع وتطبيقات حديثة، وتجارب تفاعلية ثلاثية الأبعاد.',
       enterWithAudio: 'Enter Experience — ادخل التجربة',
       enterSilent: 'الدخول بدون صوت',
-      loading: 'جارٍ تهيئة المشهد ثلاثي الأبعاد',
+      loading: 'تهيئة الاستوديو',
     },
     hero: {
-      eyebrow: 'RAMEZ PRO · RAMEZ MEDIA',
+      eyebrow: 'ramez.pro',
       brandLine: 'Ramez Pro',
       headlineMain: 'نحوّل الأفكار إلى تجارب رقمية استثنائية.',
       headlineSub: 'We Build Intelligent Digital Experiences.',
@@ -190,7 +199,7 @@ export const COPY = {
       ctaPrimary: 'اكتشف أعمالنا',
       ctaSecondary: 'ابدأ مشروعك',
       scrollHint: 'مرّر للأسفل لاستكشاف التجربة ثلاثية الأبعاد',
-      pointerHint: 'حرّك الماوس لتوجيه الإضاءة والانعكاسات الزجاجية',
+      pointerHint: 'حرّك الماوس لعكس الألوان وتوجيه الإضاءة',
     },
     services: {
       kicker: '01 / خدماتنا — OUR SERVICES',
@@ -202,13 +211,11 @@ export const COPY = {
       kicker: '02 / المشاريع — FEATURED PROJECTS',
       title: 'أعمال حقيقية وموثّقة',
       subtitle:
-        'نعرض هنا المشاريع الحقيقية التي يضيفها مالك الاستوديو فقط، دون أي أعمال مختلقة أو بيانات وهمية.',
-      manageBtn: 'إدارة المشاريع',
+        'نعرض هنا المشاريع الحقيقية المنجزة فقط، دون أي أعمال مختلقة أو بيانات وهمية.',
       emptyBadge: 'أرشيف الأعمال الحقيقية',
-      emptyTitle: 'المساحة جاهزة لاستقبال المشاريع الحقيقية',
+      emptyTitle: 'المساحة جاهزة لعرض المشاريع الحقيقية',
       emptyDesc:
-        'يلتزم Ramez Pro بالشفافية الكاملة وعدم عرض مشاريع أو صور وهمية كأعمال حقيقية. يمكنك إضافة مشاريعك الفعلية مباشرة من لوحة تحكم الاستوديو أو بدء مشروعك الأول معنا الآن.',
-      emptyPrimary: 'إضافة مشروع حقيقي من لوحة التحكم',
+        'يلتزم Ramez Pro بالشفافية الكاملة وعدم عرض مشاريع أو صور وهمية كأعمال حقيقية. ستُنشر المشاريع الفعلية هنا فور إتاحتها، ويمكنك بدء مشروعك الأول معنا الآن.',
       emptySecondary: 'ابدأ مشروعك',
       viewDetails: 'تفاصيل المشروع',
       liveLink: 'زيارة المشروع',
@@ -248,8 +255,7 @@ export const COPY = {
       kicker: '05 / مؤشرات الاستوديو — OUR PROGRESS',
       title: 'شفافية تامة في الأرقام والمؤشرات',
       subtitle:
-        'مؤشرات وصفية وحقيقية قابلة للتعديل والإظهار أو الإخفاء بالكامل من لوحة تحكم الموقع، دون أي أرقام مبالغ فيها.',
-      editBtn: 'تعديل الإحصائيات',
+        'مؤشرات وصفية وحقيقية تعكس أسلوب عمل الاستوديو الحالي، دون أي أرقام مبالغ فيها.',
       descriptiveBadge: 'مؤشر وصفي',
     },
     about: {
@@ -277,7 +283,7 @@ export const COPY = {
       kicker: '07 / تواصل معنا — LET’S BUILD SOMETHING AMAZING',
       title: 'لنصنع معاً منتجك الرقمي القادم',
       subtitle:
-        'أرسل تفاصيل مشروعك عبر النموذج التالي. يتم حفظ الطلب في لوحة تحكم الاستوديو ويمكنك إرساله فوراً عبر واتساب أو البريد الإلكتروني.',
+        'أرسل تفاصيل مشروعك عبر النموذج التالي ليتم تجهيزه للإرسال المباشر عبر البريد الإلكتروني أو واتساب.',
       form: {
         name: 'الاسم الكامل',
         namePh: 'اكتب اسمك هنا',
@@ -291,24 +297,22 @@ export const COPY = {
         description: 'وصف المشروع',
         descriptionPh: 'اشرح فكرتك، الأهداف المطلوبة، وأهم المزايا التي تتطلع إليها...',
         submit: 'إرسال الطلب',
-        submittedTitle: 'تم تجهيز وحفظ طلبك بنجاح!',
-        submittedDesc:
-          'تم حفظ تفاصيل الطلب في صندوق الوارد داخل لوحة الاستوديو. اختر وسيلة الإرسال المباشر الآن:',
+        submittedTitle: 'تم تجهيز طلبك بنجاح!',
+        submittedDesc: 'تفاصيل مشروعك جاهزة الآن. اختر وسيلة الإرسال المباشر إلى Ramez Pro:',
         sendWhatsapp: 'إرسال عبر WhatsApp',
         sendEmail: 'إرسال عبر البريد الإلكتروني',
-        newRequest: 'إرسال طلب جديد',
+        newRequest: 'كتابة طلب جديد',
         errorRequired: 'يرجى إدخال الاسم، البريد الإلكتروني الصحيح، رقم الهاتف، ووصف المشروع.',
       },
       directEmail: 'البريد المباشر',
       whatsappLabel: 'تواصل عبر WhatsApp',
-      whatsappNotSet: 'أضف رقم واتساب من لوحة التحكم',
+      whatsappNotSet: 'متاح عبر البريد الإلكتروني المباشر',
       copy: 'نسخ',
       copied: 'تم النسخ',
     },
     footer: {
       rights: 'Ramez Pro — استوديو الحلول الرقمية والبرمجيات المدعوم بالذكاء الاصطناعي',
       builtWith: 'مبني بـ Three.js و React وتطوير مدعوم بالذكاء الاصطناعي',
-      openPanel: 'لوحة تحكم الاستوديو',
     },
   },
 } as const;

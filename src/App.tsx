@@ -1,23 +1,19 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import {
-  loadStudioState,
-  saveStudioState,
+  STUDIO_CONFIG,
   type LangCode,
-  type ProjectInquiry,
-  type StudioState,
   type ThemeMode,
 } from './data/studioStore';
 import { HeroWorld } from './scene/HeroWorld';
 import { AmbientAudio } from './audio/AmbientAudio';
-import { isWebGLAvailable, prefersReducedMotion } from './utils/performance';
+import { isMobileOrTouch, isWebGLAvailable, prefersReducedMotion } from './utils/performance';
 import { EntranceScreen } from './components/EntranceScreen';
 import { CursorSpotlight } from './components/CursorSpotlight';
 import { ClickRipple } from './components/ClickRipple';
 import { Navbar } from './components/Navbar';
 import { ScrollProgressRail } from './components/ScrollProgressRail';
 import { WaveVisualizer } from './components/WaveVisualizer';
-import { CommandPalette } from './components/CommandPalette';
 import { HeroSection } from './components/HeroSection';
 import { ServicesSection } from './components/ServicesSection';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -29,9 +25,6 @@ import { ContactSection } from './components/ContactSection';
 
 const ProjectDetailsPage = lazy(() =>
   import('./components/ProjectDetailsPage').then((m) => ({ default: m.ProjectDetailsPage })),
-);
-const StudioDashboard = lazy(() =>
-  import('./components/StudioDashboard').then((m) => ({ default: m.StudioDashboard })),
 );
 
 const SECTION_IDS = [
@@ -71,7 +64,6 @@ export function App() {
   const lenisRef = useRef<Lenis | null>(null);
   const audioRef = useRef<AmbientAudio | null>(null);
 
-  const [studioState, setStudioState] = useState<StudioState>(() => loadStudioState());
   const [entered, setEntered] = useState(false);
   const [route, setRoute] = useState<string>(() => window.location.pathname || '/');
   const [lang, setLang] = useState<LangCode>(getInitialLang);
@@ -82,7 +74,6 @@ export function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [scrollVelocity, setScrollVelocity] = useState(0);
   const [activeSection, setActiveSection] = useState('hero');
-  const [commandOpen, setCommandOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -92,16 +83,6 @@ export function App() {
     }, 2400);
   }, []);
 
-  // Persist Studio State
-  const updateStudioState = useCallback((updater: (prev: StudioState) => StudioState) => {
-    setStudioState((prev) => {
-      const next = updater(prev);
-      saveStudioState(next);
-      return next;
-    });
-  }, []);
-
-  // Sync HTML dir/lang & theme attribute
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -127,7 +108,6 @@ export function App() {
     worldRef.current?.setTheme(theme);
   }, [theme]);
 
-  // Browser history routing
   useEffect(() => {
     const onPopState = () => {
       setRoute(window.location.pathname || '/');
@@ -144,7 +124,6 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  // Initialize 3D HeroWorld (if WebGL supported), AmbientAudio, and Lenis Smooth Scroll
   useEffect(() => {
     const audio = new AmbientAudio();
     audioRef.current = audio;
@@ -164,11 +143,12 @@ export function App() {
       }
     }
 
-    const reducedMotion = prefersReducedMotion();
+    // Use Lenis smooth wheel ONLY on desktop (native touch scroll on mobile for zero lag!)
+    const useLenis = !prefersReducedMotion() && !isMobileOrTouch();
     let lenis: Lenis | null = null;
-    if (!reducedMotion) {
+    if (useLenis) {
       lenis = new Lenis({
-        duration: 1.2,
+        duration: 1.15,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
       });
@@ -227,30 +207,10 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Pause 3D HeroWorld when on subpages (/dashboard or /project/:id) to save CPU/GPU
   useEffect(() => {
     const isHome = route === '/';
     worldRef.current?.setPaused(!isHome);
   }, [route]);
-
-  // Global Cmd/Ctrl + K Command Palette shortcut
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCommandOpen((o) => !o);
-      } else if (e.key === 'Escape') {
-        setCommandOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  useEffect(() => {
-    if (commandOpen) lenisRef.current?.stop();
-    else lenisRef.current?.start();
-  }, [commandOpen]);
 
   const handleEnterExperience = useCallback((withAudio: boolean) => {
     setEntered(true);
@@ -325,49 +285,22 @@ export function App() {
     });
   }, [lang, showToast]);
 
-  const handleCopyEmail = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(studioState.contact.email);
-      audioRef.current?.playChime(880);
-      showToast(`${lang === 'ar' ? 'تم النسخ:' : 'Copied'} ${studioState.contact.email}`);
-    } catch {
-      showToast(studioState.contact.email);
-    }
-  }, [studioState.contact.email, lang, showToast]);
-
-  const handleSaveInquiry = useCallback(
-    (payload: Omit<ProjectInquiry, 'id' | 'createdAt' | 'status'>) => {
-      const item: ProjectInquiry = {
-        ...payload,
-        id: `inq-${Date.now().toString(36)}`,
-        createdAt: new Date().toISOString(),
-        status: 'new',
-      };
-      updateStudioState((prev) => ({
-        ...prev,
-        inquiries: [item, ...prev.inquiries],
-      }));
-    },
-    [updateStudioState],
-  );
-
   const projectMatch = route.startsWith('/project/') ? route.replace('/project/', '') : null;
   const activeProject = projectMatch
-    ? studioState.projects.find((p) => p.id === decodeURIComponent(projectMatch))
+    ? STUDIO_CONFIG.projects.find((p) => p.id === decodeURIComponent(projectMatch))
     : undefined;
 
   const isHome = route === '/';
-  const unreadInquiries = studioState.inquiries.filter((i) => i.status === 'new').length;
 
   return (
     <div
-      className="relative min-h-screen transition-colors duration-500"
+      className="relative min-h-screen transition-colors duration-400"
       style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
     >
-      {/* Fixed 3D WebGL Engine (Hero Logo + Rings + Particles) */}
+      {/* Fixed 3D WebGL Engine */}
       <div
         ref={canvasHostRef}
-        className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-700 ${
+        className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-500 ${
           isHome ? 'opacity-100' : 'opacity-25'
         }`}
       />
@@ -375,7 +308,7 @@ export function App() {
       {/* Lightweight Non-WebGL Fallback Visual */}
       {!webglSupported && (
         <div className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
-          <div className="relative flex h-72 w-72 items-center justify-center rounded-full border border-cyan-400/25 bg-gradient-to-br from-blue-500/15 via-violet-500/15 to-cyan-400/15 blur-[1px] animate-float-slow">
+          <div className="relative flex h-64 w-64 items-center justify-center rounded-full border border-cyan-400/25 bg-gradient-to-br from-blue-500/15 via-violet-500/15 to-cyan-400/15 animate-float-slow">
             <span className="font-display text-8xl font-extrabold text-cyan-400/25">R</span>
             <div className="absolute -inset-8 rounded-full border border-cyan-400/20 animate-orbit-slow" />
             <div className="absolute -inset-16 rounded-full border border-violet-400/20 animate-orbit-reverse" />
@@ -383,26 +316,22 @@ export function App() {
         </div>
       )}
 
-      {/* Futuristic Ambient Depth Orbs (Electric Blue, Neon Violet, Cyan) */}
+      {/* Futuristic Ambient Depth Orbs (desktop & subtle mobile) */}
       <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden">
         <div
-          className="absolute -left-32 -top-32 h-[34rem] w-[34rem] rounded-full blur-[130px] transition-colors duration-700"
+          className="absolute -left-28 -top-28 h-[22rem] w-[22rem] rounded-full blur-[90px] sm:h-[34rem] sm:w-[34rem] sm:blur-[130px]"
           style={{ backgroundColor: 'var(--glow-blue)' }}
         />
         <div
-          className="absolute right-[-12%] top-[32%] h-[36rem] w-[36rem] rounded-full blur-[140px] transition-colors duration-700"
+          className="absolute right-[-12%] top-[32%] h-[22rem] w-[22rem] rounded-full blur-[95px] sm:h-[36rem] sm:w-[36rem] sm:blur-[140px]"
           style={{ backgroundColor: 'var(--glow-violet)' }}
-        />
-        <div
-          className="absolute bottom-[-14%] left-[22%] h-[32rem] w-[32rem] rounded-full blur-[130px] transition-colors duration-700"
-          style={{ backgroundColor: 'var(--glow-cyan)' }}
         />
       </div>
 
-      {/* Subtle Micro-Dot Texture & Vignette */}
-      <div className="noise-overlay pointer-events-none fixed inset-0 z-[1] opacity-40" />
+      {/* Subtle Micro-Dot Texture */}
+      <div className="noise-overlay pointer-events-none fixed inset-0 z-[1] hidden opacity-35 sm:block" />
 
-      {/* Interactive Cursor Spotlight & Click Energy Ripple */}
+      {/* Color-Inverting Cursor Lens + Ambient Spotlight + Click Ripple */}
       <CursorSpotlight theme={theme} />
       <ClickRipple onBurst={() => worldRef.current?.triggerPulse()} />
 
@@ -418,16 +347,13 @@ export function App() {
         soundEnabled={soundEnabled}
         lang={lang}
         theme={theme}
-        inquiryBadge={unreadInquiries}
         onToggleSound={handleToggleSound}
         onToggleLang={handleToggleLang}
         onToggleTheme={handleToggleTheme}
-        onOpenCommand={() => setCommandOpen(true)}
         onNavigateSection={handleNavigateSection}
-        onOpenDashboard={() => navigateRoute('/dashboard')}
       />
 
-      {/* Right/Left Vertical Scroll Rail on Home */}
+      {/* Vertical Scroll Rail on Desktop */}
       {isHome && (
         <ScrollProgressRail
           progress={scrollProgress}
@@ -452,9 +378,7 @@ export function App() {
 
       {/* Toast Notification */}
       {toast && (
-        <div
-          className="glass-surface-strong pointer-events-none fixed bottom-20 left-1/2 z-40 -translate-x-1/2 rounded-full px-4 py-2 font-mono-tech text-xs text-cyan-400"
-        >
+        <div className="glass-surface-strong pointer-events-none fixed bottom-20 left-1/2 z-40 -translate-x-1/2 rounded-full px-4 py-2 font-mono-tech text-xs text-cyan-400">
           {toast}
         </div>
       )}
@@ -470,27 +394,20 @@ export function App() {
           <ServicesSection lang={lang} />
           <ProjectsSection
             lang={lang}
-            projects={studioState.projects}
+            projects={STUDIO_CONFIG.projects}
             onOpenProject={(id) => {
               audioRef.current?.playChime(659.25);
               navigateRoute(`/project/${encodeURIComponent(id)}`);
             }}
-            onOpenDashboard={() => navigateRoute('/dashboard')}
             onStartProject={() => handleNavigateSection('contact')}
           />
           <WorkflowSection lang={lang} />
           <AIWorkflowSection lang={lang} theme={theme} />
-          <ProgressSection
-            lang={lang}
-            stats={studioState.progressStats}
-            onOpenDashboard={() => navigateRoute('/dashboard')}
-          />
+          <ProgressSection lang={lang} stats={STUDIO_CONFIG.progressStats} />
           <AboutSection lang={lang} />
           <ContactSection
             lang={lang}
-            contact={studioState.contact}
-            onSaveInquiry={handleSaveInquiry}
-            onOpenDashboard={() => navigateRoute('/dashboard')}
+            contact={STUDIO_CONFIG.contact}
             onNotify={showToast}
             onSuccessAudio={() => audioRef.current?.playSuccess()}
           />
@@ -508,7 +425,7 @@ export function App() {
         >
           <ProjectDetailsPage
             project={activeProject}
-            allProjects={studioState.projects}
+            allProjects={STUDIO_CONFIG.projects}
             lang={lang}
             onBack={() => handleNavigateSection('projects')}
             onOpenProject={(id) => navigateRoute(`/project/${encodeURIComponent(id)}`)}
@@ -516,43 +433,6 @@ export function App() {
           />
         </Suspense>
       )}
-
-      {/* ROUTE 3: STUDIO CONTROL DASHBOARD */}
-      {route === '/dashboard' && (
-        <Suspense
-          fallback={
-            <div className="relative z-10 flex min-h-screen items-center justify-center font-mono-tech text-xs text-cyan-400">
-              Loading Studio Control Panel...
-            </div>
-          }
-        >
-          <StudioDashboard
-            lang={lang}
-            state={studioState}
-            onUpdateState={updateStudioState}
-            onBackHome={() => navigateRoute('/')}
-            onOpenProject={(id) => navigateRoute(`/project/${encodeURIComponent(id)}`)}
-            onNotify={showToast}
-          />
-        </Suspense>
-      )}
-
-      {/* Command Palette (Cmd / Ctrl + K) */}
-      <CommandPalette
-        open={commandOpen}
-        lang={lang}
-        theme={theme}
-        projects={studioState.projects}
-        email={studioState.contact.email}
-        onClose={() => setCommandOpen(false)}
-        onNavigateSection={handleNavigateSection}
-        onOpenProject={(id) => navigateRoute(`/project/${encodeURIComponent(id)}`)}
-        onOpenDashboard={() => navigateRoute('/dashboard')}
-        onToggleTheme={handleToggleTheme}
-        onToggleLang={handleToggleLang}
-        onToggleSound={handleToggleSound}
-        onCopyEmail={handleCopyEmail}
-      />
     </div>
   );
 }

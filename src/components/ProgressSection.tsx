@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
 import type { LangCode, ProgressStatItem } from '../data/studioStore';
 import { useReveal } from '../hooks/useReveal';
 import { getCopy } from '../i18n/translations';
@@ -20,7 +19,7 @@ function AnimatedStatValue({ item, active, lang }: AnimatedValueProps) {
     playedRef.current = true;
 
     const target = item.numericValue;
-    const duration = 1200;
+    const duration = 1100;
     const start = performance.now();
     let raf = 0;
 
@@ -38,13 +37,6 @@ function AnimatedStatValue({ item, active, lang }: AnimatedValueProps) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [active, item.mode, item.numericValue]);
-
-  useEffect(() => {
-    // Allow live updates from dashboard to reflect immediately
-    if (playedRef.current && item.mode === 'number') {
-      setDisplay(item.numericValue);
-    }
-  }, [item.numericValue, item.mode]);
 
   if (item.mode === 'descriptor') {
     return (
@@ -70,10 +62,9 @@ function AnimatedStatValue({ item, active, lang }: AnimatedValueProps) {
 interface ProgressSectionProps {
   lang: LangCode;
   stats: ProgressStatItem[];
-  onOpenDashboard: () => void;
 }
 
-export function ProgressSection({ lang, stats, onOpenDashboard }: ProgressSectionProps) {
+export function ProgressSection({ lang, stats }: ProgressSectionProps) {
   const { ref, visible } = useReveal(0.15);
   const t = getCopy(lang);
   const visibleStats = stats.filter((s) => s.enabled);
@@ -90,39 +81,26 @@ export function ProgressSection({ lang, stats, onOpenDashboard }: ProgressSectio
           visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
       >
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-cyan-400 uppercase">
-              {t.progress.kicker}
-            </div>
-            <h2
-              className={`mt-3 font-display text-3xl font-bold sm:text-5xl ${
-                lang === 'ar' ? 'font-arabic' : ''
-              }`}
-              style={{ color: 'var(--text-heading)' }}
-            >
-              {t.progress.title}
-            </h2>
-            <p
-              className={`mt-3 text-sm leading-relaxed sm:text-base ${
-                lang === 'ar' ? 'font-arabic' : ''
-              }`}
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {t.progress.subtitle}
-            </p>
+        <div className="mb-10 max-w-2xl">
+          <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-cyan-400 uppercase">
+            {t.progress.kicker}
           </div>
-
-          <button
-            type="button"
-            onClick={onOpenDashboard}
-            data-cursor="Edit"
-            className="glass-surface inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold transition hover:border-violet-400/50"
-            style={{ color: 'var(--text-primary)' }}
+          <h2
+            className={`mt-3 font-display text-3xl font-bold sm:text-5xl ${
+              lang === 'ar' ? 'font-arabic' : ''
+            }`}
+            style={{ color: 'var(--text-heading)' }}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-violet-400" />
-            <span>{t.progress.editBtn}</span>
-          </button>
+            {t.progress.title}
+          </h2>
+          <p
+            className={`mt-3 text-sm leading-relaxed sm:text-base ${
+              lang === 'ar' ? 'font-arabic' : ''
+            }`}
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {t.progress.subtitle}
+          </p>
         </div>
 
         <div

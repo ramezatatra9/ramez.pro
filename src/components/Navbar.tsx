@@ -1,15 +1,5 @@
 import { useState } from 'react';
-import {
-  Command,
-  Globe,
-  Menu,
-  Moon,
-  SlidersHorizontal,
-  Sun,
-  Volume2,
-  VolumeX,
-  X,
-} from 'lucide-react';
+import { Globe, Menu, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import type { LangCode, ThemeMode } from '../data/studioStore';
 import { getCopy } from '../i18n/translations';
 
@@ -19,13 +9,10 @@ interface NavbarProps {
   soundEnabled: boolean;
   lang: LangCode;
   theme: ThemeMode;
-  inquiryBadge: number;
   onToggleSound: () => void;
   onToggleLang: () => void;
   onToggleTheme: () => void;
-  onOpenCommand: () => void;
   onNavigateSection: (id: string) => void;
-  onOpenDashboard: () => void;
 }
 
 export function Navbar({
@@ -34,13 +21,10 @@ export function Navbar({
   soundEnabled,
   lang,
   theme,
-  inquiryBadge,
   onToggleSound,
   onToggleLang,
   onToggleTheme,
-  onOpenCommand,
   onNavigateSection,
-  onOpenDashboard,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const t = getCopy(lang);
@@ -71,7 +55,7 @@ export function Navbar({
           data-cursor="Home"
           className="flex cursor-pointer items-center gap-2.5 text-start"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-500 font-display text-sm font-extrabold text-slate-950 shadow-[0_0_18px_rgba(34,211,238,0.35)]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-500 font-display text-sm font-extrabold text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.3)]">
             R
           </div>
           <div>
@@ -115,21 +99,8 @@ export function Navbar({
           })}
         </div>
 
-        {/* Right Controls */}
+        {/* Right Controls (Theme, Lang, Audio — NO Cmd+K, NO Dashboard) */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={onOpenCommand}
-            data-cursor="Cmd+K"
-            title="Command Palette (Ctrl / Cmd + K)"
-            className="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-slate-500/20 bg-slate-500/10 px-2.5 py-1.5 font-mono-tech text-[11px] transition hover:border-cyan-400/50 sm:inline-flex"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <Command className="h-3.5 w-3.5 text-cyan-400" />
-            <span>K</span>
-          </button>
-
-          {/* Dark / Light Mode Switcher */}
           <button
             type="button"
             onClick={onToggleTheme}
@@ -147,7 +118,6 @@ export function Navbar({
             <span className="hidden md:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
           </button>
 
-          {/* Bilingual EN / AR Switcher */}
           <button
             type="button"
             onClick={onToggleLang}
@@ -160,7 +130,6 @@ export function Navbar({
             <span>{lang === 'ar' ? 'EN' : 'AR'}</span>
           </button>
 
-          {/* Audio Mute / Unmute */}
           <button
             type="button"
             onClick={onToggleSound}
@@ -177,32 +146,6 @@ export function Navbar({
             {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
           </button>
 
-          {/* Studio Dashboard Button */}
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onOpenDashboard();
-            }}
-            data-cursor="Admin"
-            title={t.nav.dashboard}
-            className={`relative hidden cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition sm:inline-flex ${
-              currentRoute === '/dashboard'
-                ? 'border-violet-400/60 bg-violet-500/20 text-violet-300'
-                : 'border-slate-500/20 bg-slate-500/10 hover:border-violet-400/50'
-            }`}
-            style={{ color: currentRoute === '/dashboard' ? undefined : 'var(--text-primary)' }}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-violet-400" />
-            <span className="hidden xl:inline">{t.nav.dashboard}</span>
-            {inquiryBadge > 0 && (
-              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-cyan-400 px-1 font-mono-tech text-[10px] font-bold text-slate-950">
-                {inquiryBadge}
-              </span>
-            )}
-          </button>
-
-          {/* Mobile Menu Toggle */}
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
@@ -239,24 +182,6 @@ export function Navbar({
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenDashboard();
-              }}
-              className="col-span-2 flex cursor-pointer items-center justify-between rounded-xl border border-violet-400/35 bg-violet-500/15 px-3 py-2.5 text-xs font-semibold text-violet-300"
-            >
-              <span className="flex items-center gap-2">
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                {t.nav.dashboard}
-              </span>
-              {inquiryBadge > 0 && (
-                <span className="rounded-full bg-cyan-400 px-2 py-0.5 font-mono-tech text-[10px] font-bold text-slate-950">
-                  {inquiryBadge}
-                </span>
-              )}
-            </button>
           </div>
         </div>
       )}

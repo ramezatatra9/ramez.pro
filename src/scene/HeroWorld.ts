@@ -1,21 +1,18 @@
 import * as THREE from 'three';
-import { isLowPowerDevice, prefersReducedMotion } from '../utils/performance';
+import { isLowPowerDevice, isMobileOrTouch, prefersReducedMotion } from '../utils/performance';
 import type { LangCode, ThemeMode } from '../data/studioStore';
 
 /**
- * Ramez Pro — Immersive 3D Spatial Engine
- * Features:
- * 1. Sculpted 3D Chrome & Glass "R" emblem with procedural studio reflections (PMREM)
- * 2. Glowing glass orbital rings & luminous satellites
- * 3. Adaptive GPU particle field (low-power & mobile friendly)
- * 4. Mouse-driven parallax, scroll-driven camera & sculpture choreography
- * 5. Full Dark/Light mode + RTL/LTR composition alignment + Reduced Motion & auto-pause
+ * Ramez Pro — Lightweight & Immersive 3D Spatial Engine
+ * - Zero heavy transmission render passes (single fast render pass for 60fps desktop & smooth mobile)
+ * - Sculpted Chrome & Glass "R" emblem with glowing orbiting rings and GPU particles
+ * - Adaptive geometry, particle density, and pixel ratio for mobile/low-power devices
  */
 export class HeroWorld {
   private readonly scene: THREE.Scene;
   private readonly camera: THREE.PerspectiveCamera;
   private readonly renderer: THREE.WebGLRenderer;
-  private readonly envRT: THREE.WebGLRenderTarget;
+  private readonly envRT: THREE.WebGLRenderTarget | null = null;
 
   private readonly sculptureGroup = new THREE.Group();
   private readonly logoGroup = new THREE.Group();
@@ -23,7 +20,6 @@ export class HeroWorld {
   private readonly satellitesGroup = new THREE.Group();
   private readonly chromeMat: THREE.MeshPhysicalMaterial;
   private readonly glassMat: THREE.MeshPhysicalMaterial;
-  private readonly ringGlassMats: THREE.MeshPhysicalMaterial[] = [];
   private readonly ringGlowMats: THREE.MeshBasicMaterial[] = [];
 
   private readonly blueLight: THREE.PointLight;
@@ -56,6 +52,7 @@ export class HeroWorld {
   private disposed = false;
 
   private readonly reducedMotion = prefersReducedMotion();
+  private readonly mobile = isMobileOrTouch();
   private readonly lowPower = isLowPowerDevice();
   private clock = new THREE.Clock();
   private rafId = 0;
@@ -71,95 +68,100 @@ export class HeroWorld {
     this.camera.position.set(0, 0, 11.5);
 
     this.renderer = new THREE.WebGLRenderer({
-      antialias: !this.lowPower,
+      antialias: !this.lowPower && !this.mobile,
       alpha: true,
-      powerPreference: this.lowPower ? 'low-power' : 'high-performance',
+      powerPreference: this.mobile || this.lowPower ? 'low-power' : 'high-performance',
     });
-    const dprCap = this.lowPower ? 1.35 : 1.85;
+
+    const dprCap = this.mobile ? 1.0 : this.lowPower ? 1.3 : 1.75;
     const pr = Math.min(window.devicePixelRatio || 1, dprCap);
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(pr);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.22;
+    this.renderer.toneMappingExposure = 1.18;
     container.appendChild(this.renderer.domElement);
 
-    // Procedural Studio Environment Map so Chrome & Glass catch real futuristic highlights
-    this.envRT = this.buildStudioEnvMap();
-    this.scene.environment = this.envRT.texture;
+    // Build PMREM studio reflection only on capable desktop devices so mobile boots instantaneously
+    if (!this.mobile && !this.lowPower) {
+      this.envRT = this.buildStudioEnvMap();
+      this.scene.environment = this.envRT.texture;
+    }
 
-    // 1. Atmospheric Studio Lighting (Electric Blue, Neon Violet, Cyan)
-    this.ambientLight = new THREE.AmbientLight('#c7d2fe', 0.7);
+    // 1. Atmospheric Studio Lighting
+    this.ambientLight = new THREE.AmbientLight('#c7d2fe', this.mobile ? 1.35 : 0.75);
     this.scene.add(this.ambientLight);
 
     const keyLight = new THREE.DirectionalLight('#f8fafc', 2.2);
     keyLight.position.set(6, 7, 8);
     this.scene.add(keyLight);
 
-    this.blueLight = new THREE.PointLight('#3b82f6', 28, 28, 1.5);
+    const rimLight = new THREE.DirectionalLight('#38bdf8', 1.4);
+    rimLight.position.set(-6, -4, -6);
+    this.scene.add(rimLight);
+
+    this.blueLight = new THREE.PointLight('#3b82f6', 26, 28, 1.5);
     this.blueLight.position.set(-5.5, 3.2, 4.5);
     this.scene.add(this.blueLight);
 
-    this.violetLight = new THREE.PointLight('#8b5cf6', 26, 28, 1.5);
+    this.violetLight = new THREE.PointLight('#8b5cf6', 24, 28, 1.5);
     this.violetLight.position.set(5.5, -2.8, 4.0);
     this.scene.add(this.violetLight);
 
-    this.cyanLight = new THREE.PointLight('#22d3ee', 20, 22, 1.5);
+    this.cyanLight = new THREE.PointLight('#22d3ee', 18, 22, 1.5);
     this.cyanLight.position.set(0, 4.2, -3.5);
     this.scene.add(this.cyanLight);
 
-    // 2. Sculpted 3D Glass & Chrome "R" Logo
+    // 2. Sculpted 3D Chrome & Glass "R" Logo (no extra transmission FBO pass!)
     const rShape = this.createRShape();
+    const bevelSegs = this.mobile ? 2 : 4;
+    const curveSegs = this.mobile ? 10 : 24;
 
     const chromeGeo = new THREE.ExtrudeGeometry(rShape, {
       depth: 0.34,
       bevelEnabled: true,
-      bevelThickness: 0.09,
-      bevelSize: 0.075,
-      bevelSegments: this.lowPower ? 2 : 4,
-      curveSegments: this.lowPower ? 16 : 28,
+      bevelThickness: 0.085,
+      bevelSize: 0.07,
+      bevelSegments: bevelSegs,
+      curveSegments: curveSegs,
     });
     chromeGeo.center();
 
     this.chromeMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color('#e2e8f0'),
-      metalness: 0.96,
-      roughness: 0.14,
+      metalness: 0.92,
+      roughness: 0.16,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      envMapIntensity: 1.7,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 1.6,
     });
-    const chromeMesh = new THREE.Mesh(chromeGeo, this.chromeMat);
-    this.logoGroup.add(chromeMesh);
+    this.logoGroup.add(new THREE.Mesh(chromeGeo, this.chromeMat));
 
-    // Outer translucent refractive glass sheath around the chrome "R"
+    // Translucent iridescent glass outer shell (fast alpha-blended glass, zero secondary render pass)
     const glassGeo = new THREE.ExtrudeGeometry(rShape, {
-      depth: 0.56,
+      depth: 0.54,
       bevelEnabled: true,
-      bevelThickness: 0.11,
-      bevelSize: 0.12,
-      bevelSegments: this.lowPower ? 2 : 4,
-      curveSegments: this.lowPower ? 16 : 28,
+      bevelThickness: 0.1,
+      bevelSize: 0.11,
+      bevelSegments: bevelSegs,
+      curveSegments: curveSegs,
     });
     glassGeo.center();
 
     this.glassMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#7dd3fc'),
-      metalness: 0.05,
+      color: new THREE.Color('#60a5fa'),
+      metalness: 0.12,
       roughness: 0.08,
-      transmission: this.lowPower ? 0.4 : 0.82,
       transparent: true,
-      opacity: this.lowPower ? 0.42 : 0.92,
-      ior: 1.48,
-      thickness: 1.1,
+      opacity: 0.34,
+      depthWrite: false,
       iridescence: 0.85,
       iridescenceIOR: 1.35,
       clearcoat: 1.0,
-      envMapIntensity: 1.9,
+      clearcoatRoughness: 0.05,
+      envMapIntensity: 1.8,
     });
-    const glassMesh = new THREE.Mesh(glassGeo, this.glassMat);
-    this.logoGroup.add(glassMesh);
+    this.logoGroup.add(new THREE.Mesh(glassGeo, this.glassMat));
 
-    // Subtle glowing wireframe halo behind the R
     const coreAura = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1.55, 1),
       new THREE.MeshBasicMaterial({
@@ -176,33 +178,29 @@ export class HeroWorld {
 
     // 3. Glowing Glass Orbiting Rings
     const ringSpecs = [
-      { r: 2.75, tube: 0.072, rx: 1.05, ry: 0.35, glowColor: '#22d3ee', glassTint: '#bae6fd' },
-      { r: 3.35, tube: 0.055, rx: -0.72, ry: 0.78, glowColor: '#8b5cf6', glassTint: '#ddd6fe' },
-      { r: 3.95, tube: 0.038, rx: 0.38, ry: -0.52, glowColor: '#3b82f6', glassTint: '#bfdbfe' },
+      { r: 2.75, tube: 0.068, rx: 1.05, ry: 0.35, glowColor: '#22d3ee', glassTint: '#bae6fd' },
+      { r: 3.35, tube: 0.052, rx: -0.72, ry: 0.78, glowColor: '#8b5cf6', glassTint: '#ddd6fe' },
+      { r: 3.95, tube: 0.036, rx: 0.38, ry: -0.52, glowColor: '#3b82f6', glassTint: '#bfdbfe' },
     ];
 
-    const segs = this.lowPower ? 72 : 120;
+    const segs = this.mobile ? 48 : 104;
     ringSpecs.forEach((spec) => {
       const ringHolder = new THREE.Group();
       ringHolder.rotation.set(spec.rx, spec.ry, 0);
 
       const gMat = new THREE.MeshPhysicalMaterial({
         color: new THREE.Color(spec.glassTint),
-        metalness: 0.12,
-        roughness: 0.08,
-        transmission: this.lowPower ? 0.25 : 0.72,
+        metalness: 0.15,
+        roughness: 0.1,
         transparent: true,
-        opacity: 0.65,
-        ior: 1.45,
+        opacity: 0.38,
+        depthWrite: false,
         clearcoat: 1.0,
-        envMapIntensity: 1.8,
       });
-      this.ringGlassMats.push(gMat);
 
-      const glassRing = new THREE.Mesh(new THREE.TorusGeometry(spec.r, spec.tube, 18, segs), gMat);
+      const glassRing = new THREE.Mesh(new THREE.TorusGeometry(spec.r, spec.tube, 14, segs), gMat);
       ringHolder.add(glassRing);
 
-      // Glowing neon core trim filament
       const glowMat = new THREE.MeshBasicMaterial({
         color: spec.glowColor,
         transparent: true,
@@ -211,7 +209,7 @@ export class HeroWorld {
       this.ringGlowMats.push(glowMat);
 
       const glowTrim = new THREE.Mesh(
-        new THREE.TorusGeometry(spec.r, spec.tube * 0.22, 10, segs),
+        new THREE.TorusGeometry(spec.r, spec.tube * 0.22, 8, segs),
         glowMat,
       );
       ringHolder.add(glowTrim);
@@ -219,15 +217,13 @@ export class HeroWorld {
       this.ringsGroup.add(ringHolder);
     });
 
-    // Small glowing orbital nodes
-    const nodeGeo = new THREE.SphereGeometry(0.085, 16, 16);
+    const nodeGeo = new THREE.SphereGeometry(0.08, 12, 12);
     [
       { x: 2.75, y: 0.4, z: 0.5, color: '#22d3ee' },
       { x: -2.4, y: -1.8, z: 0.7, color: '#8b5cf6' },
       { x: 1.2, y: 2.9, z: -0.6, color: '#3b82f6' },
     ].forEach((n) => {
-      const mat = new THREE.MeshBasicMaterial({ color: n.color });
-      const node = new THREE.Mesh(nodeGeo, mat);
+      const node = new THREE.Mesh(nodeGeo, new THREE.MeshBasicMaterial({ color: n.color }));
       node.position.set(n.x, n.y, n.z);
       this.satellitesGroup.add(node);
     });
@@ -236,8 +232,8 @@ export class HeroWorld {
     this.sculptureGroup.add(this.satellitesGroup);
     this.scene.add(this.sculptureGroup);
 
-    // 4. Subtle Futuristic GPU Particle Field
-    const particleCount = this.lowPower ? 1200 : 2800;
+    // 4. Adaptive GPU Particle Field (ultra-light on mobile)
+    const particleCount = this.mobile ? 280 : this.lowPower ? 850 : 2000;
     const positions = new Float32Array(particleCount * 3);
     const randoms = new Float32Array(particleCount * 3);
 
@@ -278,12 +274,13 @@ export class HeroWorld {
       blending: THREE.AdditiveBlending,
     });
 
-    const particles = new THREE.Points(pGeo, this.particleMat);
-    this.scene.add(particles);
+    this.scene.add(new THREE.Points(pGeo, this.particleMat));
 
     // 5. Event Listeners
-    window.addEventListener('resize', this.handleResize);
-    window.addEventListener('pointermove', this.handlePointerMove);
+    window.addEventListener('resize', this.handleResize, { passive: true });
+    if (!this.mobile) {
+      window.addEventListener('pointermove', this.handlePointerMove, { passive: true });
+    }
     document.addEventListener('visibilitychange', this.handleVisibility);
 
     this.clock.start();
@@ -298,7 +295,12 @@ export class HeroWorld {
     const envScene = new THREE.Scene();
     envScene.background = new THREE.Color('#060c1f');
 
-    const panels: { pos: [number, number, number]; rot: [number, number, number]; color: string; size: [number, number] }[] = [
+    const panels: {
+      pos: [number, number, number];
+      rot: [number, number, number];
+      color: string;
+      size: [number, number];
+    }[] = [
       { pos: [0, 8, 0], rot: [Math.PI / 2, 0, 0], color: '#e0f2fe', size: [16, 16] },
       { pos: [-8, 2, 4], rot: [0, Math.PI / 2, 0], color: '#3b82f6', size: [14, 12] },
       { pos: [8, -1, 4], rot: [0, -Math.PI / 2, 0], color: '#8b5cf6', size: [14, 12] },
@@ -364,23 +366,23 @@ export class HeroWorld {
   public setTheme(theme: ThemeMode): void {
     if (theme === 'dark') {
       this.targetFogColor.set('#040814');
-      this.ambientLight.intensity = 0.7;
-      this.blueLight.intensity = 28;
-      this.violetLight.intensity = 26;
+      this.ambientLight.intensity = this.mobile ? 1.35 : 0.75;
+      this.blueLight.intensity = 26;
+      this.violetLight.intensity = 24;
       this.chromeMat.color.set('#e2e8f0');
-      this.glassMat.color.set('#7dd3fc');
+      this.glassMat.color.set('#60a5fa');
       this.particleMat.blending = THREE.AdditiveBlending;
       this.particleUniforms.uOpacityScale.value = 0.82;
-      this.ringGlowMats.forEach((m) => (m.opacity = 0.78));
+      this.ringGlowMats.forEach((m) => (m.opacity = 0.75));
     } else {
       this.targetFogColor.set('#f3f6fc');
-      this.ambientLight.intensity = 1.35;
-      this.blueLight.intensity = 18;
-      this.violetLight.intensity = 16;
+      this.ambientLight.intensity = 1.65;
+      this.blueLight.intensity = 16;
+      this.violetLight.intensity = 14;
       this.chromeMat.color.set('#cbd5e1');
-      this.glassMat.color.set('#60a5fa');
+      this.glassMat.color.set('#3b82f6');
       this.particleMat.blending = THREE.NormalBlending;
-      this.particleUniforms.uOpacityScale.value = 0.48;
+      this.particleUniforms.uOpacityScale.value = 0.46;
       this.ringGlowMats.forEach((m) => (m.opacity = 0.55));
     }
     this.particleMat.needsUpdate = true;
@@ -430,7 +432,7 @@ export class HeroWorld {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
-    const dprCap = isLowPowerDevice() ? 1.35 : 1.85;
+    const dprCap = isMobileOrTouch() ? 1.0 : isLowPowerDevice() ? 1.3 : 1.75;
     const pr = Math.min(window.devicePixelRatio || 1, dprCap);
     this.renderer.setPixelRatio(pr);
     this.particleUniforms.uPixelRatio.value = pr;
@@ -440,7 +442,8 @@ export class HeroWorld {
   private updateFrame(dt: number, t: number): void {
     const ease = this.reducedMotion ? 1 : 1 - Math.exp(-6.5 * dt);
     this.mouseCurrent.lerp(this.mouseTarget, ease);
-    this.smoothScroll += (this.scrollProgress - this.smoothScroll) * (this.reducedMotion ? 1 : 1 - Math.exp(-7.5 * dt));
+    this.smoothScroll +=
+      (this.scrollProgress - this.smoothScroll) * (this.reducedMotion ? 1 : 1 - Math.exp(-7.5 * dt));
 
     if (this.scene.fog instanceof THREE.FogExp2) {
       this.scene.fog.color.lerp(this.targetFogColor, this.reducedMotion ? 1 : 1 - Math.exp(-5 * dt));
@@ -455,21 +458,19 @@ export class HeroWorld {
       (totalEnergy - this.particleUniforms.uVelocity.value) * (1 - Math.exp(-9 * dt));
     this.particleUniforms.uMouse.value.copy(this.mouseCurrent);
 
-    // Choreographed Sculpture Position:
-    // Hero (0.0): Positioned cleanly on the open side opposite the text (right in LTR, left in RTL)
     const s = this.smoothScroll;
-    const isMobile = window.innerWidth < 768;
+    const isMobileViewport = window.innerWidth < 768;
     const heroSideSign = this.lang === 'ar' ? -1 : 1;
     const heroFocus = Math.max(0, 1 - s * 4.5);
 
-    const targetX = isMobile
-      ? Math.sin(s * Math.PI * 2) * 0.35
+    const targetX = isMobileViewport
+      ? Math.sin(s * Math.PI * 2) * 0.3
       : heroFocus * 2.65 * heroSideSign + (1 - heroFocus) * Math.sin(s * Math.PI * 2.2) * -2.8;
-    const targetY = isMobile
-      ? heroFocus * 1.45 + Math.cos(s * Math.PI * 2) * 0.3
+    const targetY = isMobileViewport
+      ? heroFocus * 1.45 + Math.cos(s * Math.PI * 2) * 0.25
       : Math.cos(s * Math.PI * 2) * 0.45 + (this.reducedMotion ? 0 : Math.sin(t * 1.1) * 0.14);
-    const targetZ = isMobile ? -1.4 - s * 1.8 : -s * 2.1 - Math.sin(s * Math.PI) * 1.8;
-    const targetScale = isMobile ? 0.62 : 0.96 - Math.sin(s * Math.PI) * 0.18;
+    const targetZ = isMobileViewport ? -1.8 - s * 1.6 : -s * 2.1 - Math.sin(s * Math.PI) * 1.8;
+    const targetScale = isMobileViewport ? 0.56 : 0.96 - Math.sin(s * Math.PI) * 0.18;
 
     this.sculptureGroup.position.x += (targetX - this.sculptureGroup.position.x) * ease;
     this.sculptureGroup.position.y += (targetY - this.sculptureGroup.position.y) * ease;
@@ -478,12 +479,10 @@ export class HeroWorld {
       this.sculptureGroup.scale.x + (targetScale - this.sculptureGroup.scale.x) * ease,
     );
 
-    // Interactive rotation of the 3D "R" emblem
     const idleFloatY = this.reducedMotion ? 0 : Math.sin(t * 0.65) * 0.22;
     this.logoGroup.rotation.y = idleFloatY + this.mouseCurrent.x * 0.45 + s * Math.PI * 1.25;
     this.logoGroup.rotation.x = -this.mouseCurrent.y * 0.3 + Math.sin(t * 0.4) * 0.08;
 
-    // Orbiting Glowing Glass Rings
     this.ringsGroup.rotation.y = t * 0.16 + this.mouseCurrent.x * 0.28;
     this.ringsGroup.rotation.x = -this.mouseCurrent.y * 0.25 + Math.sin(t * 0.25) * 0.15;
     this.ringsGroup.children.forEach((ring, idx) => {
@@ -493,7 +492,6 @@ export class HeroWorld {
     this.satellitesGroup.rotation.y = -t * 0.28;
     this.satellitesGroup.rotation.z = t * 0.14;
 
-    // Smooth camera choreography
     const camTargetX = this.mouseCurrent.x * 0.65;
     const camTargetY = this.mouseCurrent.y * 0.48 - s * 0.9;
     const camTargetZ = 11.5 - Math.sin(s * Math.PI) * 1.1;
@@ -537,7 +535,7 @@ export class HeroWorld {
         }
       }
     });
-    this.envRT.dispose();
+    this.envRT?.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }

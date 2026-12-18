@@ -1,17 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import {
-  Check,
-  Copy,
-  ExternalLink,
-  Mail,
-  MessageCircle,
-  Send,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { Check, Copy, ExternalLink, Mail, MessageCircle, Send } from 'lucide-react';
 import {
   SERVICE_ITEMS,
   type LangCode,
-  type ProjectInquiry,
   type StudioContactConfig,
 } from '../data/studioStore';
 import { useReveal } from '../hooks/useReveal';
@@ -22,8 +13,6 @@ import { TiltCard } from './TiltCard';
 interface ContactSectionProps {
   lang: LangCode;
   contact: StudioContactConfig;
-  onSaveInquiry: (inquiry: Omit<ProjectInquiry, 'id' | 'createdAt' | 'status'>) => void;
-  onOpenDashboard: () => void;
   onNotify: (msg: string) => void;
   onSuccessAudio: () => void;
 }
@@ -31,8 +20,6 @@ interface ContactSectionProps {
 export function ContactSection({
   lang,
   contact,
-  onSaveInquiry,
-  onOpenDashboard,
   onNotify,
   onSuccessAudio,
 }: ContactSectionProps) {
@@ -93,9 +80,6 @@ export function ContactSection({
       description: trimmedDesc,
     };
 
-    onSaveInquiry(payload);
-
-    // Optional real webhook POST if configured in Studio Dashboard
     if (contact.webhookUrl.trim()) {
       try {
         await fetch(contact.webhookUrl.trim(), {
@@ -104,14 +88,14 @@ export function ContactSection({
           body: JSON.stringify(payload),
         });
       } catch {
-        // Still keep inquiry safely stored in Studio Inbox + allow direct email/WhatsApp dispatch
+        // Fallback to direct Email / WhatsApp buttons below
       }
     }
 
     setSubmitting(false);
     setSubmittedPayload(payload);
     onSuccessAudio();
-    onNotify(lang === 'ar' ? 'تم حفظ الطلب بنجاح' : 'Project request saved to Studio Inbox');
+    onNotify(lang === 'ar' ? 'تم تجهيز طلبك بنجاح' : 'Project request ready to send');
   };
 
   const cleanWaDigits = contact.whatsappNumber.replace(/[^\d]/g, '');
@@ -154,7 +138,6 @@ export function ContactSection({
         }`}
       >
         <div className="grid gap-8 lg:grid-cols-12">
-          {/* Left Column: Direct Channels & Social Links */}
           <div className="flex flex-col justify-between gap-6 lg:col-span-5">
             <div>
               <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-cyan-400 uppercase">
@@ -181,7 +164,7 @@ export function ContactSection({
 
               {/* Direct Email Card */}
               <div className="glass-surface mt-7 flex items-center justify-between gap-3 rounded-2xl p-4">
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-blue-400">
                     <Mail className="h-5 w-5" />
                   </div>
@@ -215,26 +198,26 @@ export function ContactSection({
                 </button>
               </div>
 
-              {/* WhatsApp Card */}
-              <div className="glass-surface mt-3 flex items-center justify-between gap-3 rounded-2xl p-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400">
-                    <MessageCircle className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                      {t.contact.whatsappLabel}
+              {/* WhatsApp Link */}
+              {cleanWaDigits && (
+                <div className="glass-surface mt-3 flex items-center justify-between gap-3 rounded-2xl p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400">
+                      <MessageCircle className="h-5 w-5" />
                     </div>
-                    <div
-                      className="truncate font-mono-tech text-sm font-bold"
-                      style={{ color: 'var(--text-heading)' }}
-                    >
-                      {cleanWaDigits ? `+${cleanWaDigits}` : t.contact.whatsappNotSet}
+                    <div className="min-w-0">
+                      <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        {t.contact.whatsappLabel}
+                      </div>
+                      <div
+                        className="truncate font-mono-tech text-sm font-bold"
+                        style={{ color: 'var(--text-heading)' }}
+                      >
+                        +{cleanWaDigits}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {cleanWaDigits ? (
                   <a
                     href={buildWhatsappHref(
                       lang === 'ar'
@@ -249,21 +232,10 @@ export function ContactSection({
                     <span>WhatsApp</span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onOpenDashboard}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-500/25 px-3 py-2 text-xs font-semibold hover:border-cyan-400/50"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    <SlidersHorizontal className="h-3.5 w-3.5 text-violet-400" />
-                    <span>{lang === 'ar' ? 'إعداد' : 'Setup'}</span>
-                  </button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
-            {/* Social Links Grid */}
             {socialItems.length > 0 && (
               <div className="grid grid-cols-2 gap-3">
                 {socialItems.map((soc) => (
@@ -293,7 +265,6 @@ export function ContactSection({
             )}
           </div>
 
-          {/* Right Column: Interactive 3D Glass Project Request Form */}
           <div className="lg:col-span-7">
             <TiltCard accentColor="#3b82f6" className="p-6 sm:p-8">
               {submittedPayload ? (
@@ -506,17 +477,8 @@ export function ContactSection({
           <div className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
             © {new Date().getFullYear()} {t.footer.rights}
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
-              {t.footer.builtWith}
-            </span>
-            <button
-              type="button"
-              onClick={onOpenDashboard}
-              className="cursor-pointer font-mono-tech font-semibold text-cyan-400 hover:underline"
-            >
-              {t.footer.openPanel}
-            </button>
+          <div className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
+            {t.footer.builtWith}
           </div>
         </footer>
       </div>

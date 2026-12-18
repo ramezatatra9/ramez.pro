@@ -7,13 +7,14 @@ interface CursorSpotlightProps {
 }
 
 /**
- * Interactive Cursor Spotlight + Magnetic Cursor Ring.
- * Moves ambient glass lighting smoothly across the viewport following the pointer.
+ * Interactive Color-Inverting Lens (mix-blend-mode: difference) + Ambient Glass Spotlight.
+ * Inverts underlying colors wherever the mouse moves across the viewport.
  */
 export function CursorSpotlight({ theme }: CursorSpotlightProps) {
   const spotRef = useRef<HTMLDivElement | null>(null);
+  const invertLensRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
-  const ringRef = useRef<HTMLDivElement | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const [label, setLabel] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -32,24 +33,27 @@ export function CursorSpotlight({ theme }: CursorSpotlightProps) {
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
       }
-      const el = (e.target as HTMLElement | null)?.closest?.('[data-cursor]') as HTMLElement | null;
-      setLabel(el ? el.getAttribute('data-cursor') || '' : null);
+      const targetEl = e.target as HTMLElement | null;
+      const interactiveEl = targetEl?.closest?.('a, button, [data-cursor]') as HTMLElement | null;
+      setExpanded(Boolean(interactiveEl));
+      const cursorText = interactiveEl?.getAttribute('data-cursor') || null;
+      setLabel(cursorText);
     };
 
     const onLeave = () => setVisible(false);
 
     const tick = () => {
-      current.x += (target.x - current.x) * 0.16;
-      current.y += (target.y - current.y) * 0.16;
+      current.x += (target.x - current.x) * 0.22;
+      current.y += (target.y - current.y) * 0.22;
 
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`;
+      if (invertLensRef.current) {
+        invertLensRef.current.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`;
       }
       if (spotRef.current) {
         spotRef.current.style.background =
           theme === 'dark'
-            ? `radial-gradient(540px circle at ${current.x}px ${current.y}px, rgba(34, 211, 238, 0.085), rgba(139, 92, 246, 0.05) 38%, transparent 72%)`
-            : `radial-gradient(520px circle at ${current.x}px ${current.y}px, rgba(59, 130, 246, 0.09), rgba(139, 92, 246, 0.05) 38%, transparent 72%)`;
+            ? `radial-gradient(500px circle at ${current.x}px ${current.y}px, rgba(34, 211, 238, 0.08), rgba(139, 92, 246, 0.045) 40%, transparent 72%)`
+            : `radial-gradient(480px circle at ${current.x}px ${current.y}px, rgba(59, 130, 246, 0.085), rgba(139, 92, 246, 0.045) 40%, transparent 72%)`;
       }
       raf = requestAnimationFrame(tick);
     };
@@ -66,39 +70,35 @@ export function CursorSpotlight({ theme }: CursorSpotlightProps) {
   }, [theme]);
 
   if (!visible) return null;
-  const isExpanded = label !== null;
 
   return (
     <>
-      {/* Global interactive ambient spotlight */}
+      {/* Subtle ambient glass illumination following pointer */}
       <div
         ref={spotRef}
-        className="pointer-events-none fixed inset-0 z-[2] hidden md:block transition-opacity duration-300"
+        className="pointer-events-none fixed inset-0 z-[2] hidden md:block"
       />
 
-      {/* Precision magnetic pointer */}
-      <div className="pointer-events-none fixed inset-0 z-50 hidden md:block">
-        <div
-          ref={dotRef}
-          className="fixed left-0 top-0 -ml-1 -mt-1 h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_12px_#22d3ee]"
-        />
-        <div
-          ref={ringRef}
-          className={`fixed left-0 top-0 flex items-center justify-center rounded-full border transition-[width,height,margin,background-color,border-color] duration-200 ${
-            isExpanded
-              ? '-ml-10 -mt-10 h-20 w-20 border-cyan-400/70 bg-cyan-400/15 backdrop-blur-xs'
-              : theme === 'dark'
-                ? '-ml-5 -mt-5 h-10 w-10 border-white/25 bg-transparent'
-                : '-ml-5 -mt-5 h-10 w-10 border-slate-500/35 bg-transparent'
-          }`}
-        >
-          {label && (
-            <span className="font-mono-tech text-[10px] font-bold tracking-widest text-cyan-300 uppercase">
-              {label}
-            </span>
-          )}
-        </div>
+      {/* Color-Inverting Difference Lens following mouse movement */}
+      <div
+        ref={invertLensRef}
+        style={{ mixBlendMode: 'difference' }}
+        className={`pointer-events-none fixed left-0 top-0 z-50 hidden items-center justify-center rounded-full bg-white transition-[width,height,margin] duration-200 ease-out md:flex ${
+          expanded ? '-ml-11 -mt-11 h-22 w-22' : '-ml-6 -mt-6 h-12 w-12'
+        }`}
+      >
+        {label && (
+          <span className="font-mono-tech text-[9px] font-extrabold tracking-widest text-black uppercase">
+            {label}
+          </span>
+        )}
       </div>
+
+      {/* Crisp center pinpoint */}
+      <div
+        ref={dotRef}
+        className="pointer-events-none fixed left-0 top-0 z-50 -ml-1 -mt-1 hidden h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] md:block"
+      />
     </>
   );
 }

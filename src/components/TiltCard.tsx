@@ -1,5 +1,5 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { prefersReducedMotion } from '../utils/performance';
+import { isMobileOrTouch, prefersReducedMotion } from '../utils/performance';
 
 interface TiltCardProps {
   children: ReactNode;
@@ -13,6 +13,7 @@ interface TiltCardProps {
 
 /**
  * Interactive 3D perspective glass card with mouse-following specular reflections.
+ * Automatically disables heavy pointer tilt on touch/mobile devices.
  */
 export function TiltCard({
   children,
@@ -27,6 +28,7 @@ export function TiltCard({
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, hovering: false });
 
   const handleMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (isMobileOrTouch()) return;
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -56,19 +58,25 @@ export function TiltCard({
       onClick={onClick}
       onMouseMove={handleMove}
       onMouseEnter={() => {
-        setTilt((prev) => ({ ...prev, hovering: true }));
+        if (!isMobileOrTouch()) {
+          setTilt((prev) => ({ ...prev, hovering: true }));
+        }
         onMouseEnter?.();
       }}
       onMouseLeave={handleLeave}
       data-cursor={cursorLabel}
-      style={{
-        transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${
-          tilt.hovering && !prefersReducedMotion() ? 1.014 : 1
-        })`,
-        transition: tilt.hovering
-          ? 'transform 120ms ease-out, border-color 220ms ease'
-          : 'transform 480ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease',
-      }}
+      style={
+        isMobileOrTouch()
+          ? undefined
+          : {
+              transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${
+                tilt.hovering && !prefersReducedMotion() ? 1.014 : 1
+              })`,
+              transition: tilt.hovering
+                ? 'transform 120ms ease-out, border-color 220ms ease'
+                : 'transform 480ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease',
+            }
+      }
       className={`glass-surface relative overflow-hidden rounded-3xl ${className}`}
     >
       {/* Dynamic glass reflection & radial spotlight */}
@@ -77,15 +85,6 @@ export function TiltCard({
         style={{
           opacity: tilt.hovering ? 1 : 0,
           background: `radial-gradient(500px circle at ${tilt.gx}% ${tilt.gy}%, ${accentColor}24, transparent 58%)`,
-        }}
-      />
-
-      {/* Specular diagonal sheen */}
-      <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={{
-          opacity: tilt.hovering ? 0.55 : 0.14,
-          background: `linear-gradient(125deg, rgba(255,255,255,0.14) 0%, transparent 32%, transparent 68%, ${accentColor}16 100%)`,
         }}
       />
 

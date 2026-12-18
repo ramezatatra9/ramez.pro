@@ -17,10 +17,15 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+export function isMobileOrTouch(): boolean {
+  if (typeof window === 'undefined') return false;
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches;
+  return Boolean(coarse) || window.innerWidth < 768;
+}
+
 export function isLowPowerDevice(): boolean {
   if (typeof window === 'undefined') return false;
   const cores = navigator.hardwareConcurrency || 8;
   const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory || 8;
-  const narrow = window.innerWidth < 768;
-  return cores <= 4 || mem <= 4 || narrow;
+  return cores <= 4 || mem <= 4 || isMobileOrTouch();
 }

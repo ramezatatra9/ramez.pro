@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, ExternalLink, FolderPlus, Layers, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Layers, ShieldCheck } from 'lucide-react';
 import type { LangCode, StudioProject } from '../data/studioStore';
 import { useReveal } from '../hooks/useReveal';
 import { getCopy } from '../i18n/translations';
@@ -10,7 +10,6 @@ interface ProjectsSectionProps {
   lang: LangCode;
   projects: StudioProject[];
   onOpenProject: (projectId: string) => void;
-  onOpenDashboard: () => void;
   onStartProject: () => void;
 }
 
@@ -18,7 +17,6 @@ export function ProjectsSection({
   lang,
   projects,
   onOpenProject,
-  onOpenDashboard,
   onStartProject,
 }: ProjectsSectionProps) {
   const { ref, visible } = useReveal(0.08);
@@ -43,42 +41,29 @@ export function ProjectsSection({
           visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
       >
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-blue-400 uppercase">
-              {t.projects.kicker}
-            </div>
-            <h2
-              className={`mt-3 font-display text-3xl font-bold sm:text-5xl ${
-                lang === 'ar' ? 'font-arabic' : ''
-              }`}
-              style={{ color: 'var(--text-heading)' }}
-            >
-              {t.projects.title}
-            </h2>
-            <p
-              className={`mt-3 text-sm leading-relaxed sm:text-base ${
-                lang === 'ar' ? 'font-arabic' : ''
-              }`}
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {t.projects.subtitle}
-            </p>
+        <div className="mb-10 max-w-2xl">
+          <div className="font-mono-tech text-xs font-semibold tracking-[0.25em] text-blue-400 uppercase">
+            {t.projects.kicker}
           </div>
-
-          <button
-            type="button"
-            onClick={onOpenDashboard}
-            data-cursor="Manage"
-            className="glass-surface inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold transition hover:border-cyan-400/50"
-            style={{ color: 'var(--text-primary)' }}
+          <h2
+            className={`mt-3 font-display text-3xl font-bold sm:text-5xl ${
+              lang === 'ar' ? 'font-arabic' : ''
+            }`}
+            style={{ color: 'var(--text-heading)' }}
           >
-            <FolderPlus className="h-4 w-4 text-cyan-400" />
-            <span>{t.projects.manageBtn}</span>
-          </button>
+            {t.projects.title}
+          </h2>
+          <p
+            className={`mt-3 text-sm leading-relaxed sm:text-base ${
+              lang === 'ar' ? 'font-arabic' : ''
+            }`}
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {t.projects.subtitle}
+          </p>
         </div>
 
-        {/* If no real projects have been added yet — Honest Glass Archive State */}
+        {/* Honest Empty Archive when no real projects are configured yet */}
         {projects.length === 0 ? (
           <TiltCard accentColor="#3b82f6" className="p-8 sm:p-12">
             <div className="grid items-center gap-8 lg:grid-cols-12">
@@ -108,26 +93,16 @@ export function ProjectsSection({
 
                 <div className="mt-7 flex flex-wrap items-center gap-3.5">
                   <MagneticButton
-                    onClick={onOpenDashboard}
-                    cursorLabel="Add"
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(34,211,238,0.28)]"
-                  >
-                    <FolderPlus className="h-4 w-4" />
-                    <span>{t.projects.emptyPrimary}</span>
-                  </MagneticButton>
-
-                  <MagneticButton
                     onClick={onStartProject}
                     cursorLabel="Start"
-                    className="glass-surface inline-flex cursor-pointer items-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-semibold transition hover:border-violet-400/50"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(34,211,238,0.28)]"
                   >
-                    <span style={{ color: 'var(--text-heading)' }}>{t.projects.emptySecondary}</span>
-                    <ArrowUpRight className="h-4 w-4 text-violet-400 rtl:-rotate-90" />
+                    <span>{t.projects.emptySecondary}</span>
+                    <ArrowUpRight className="h-4 w-4 rtl:-rotate-90" />
                   </MagneticButton>
                 </div>
               </div>
 
-              {/* Clean Futuristic Visual Slot Wireframe */}
               <div className="lg:col-span-4">
                 <div className="glass-surface relative overflow-hidden rounded-2xl p-5">
                   <div className="mb-3 flex items-center justify-between border-b border-slate-500/20 pb-2.5">
@@ -153,7 +128,6 @@ export function ProjectsSection({
           </TiltCard>
         ) : (
           <>
-            {/* Type Filter Tabs */}
             {projectTypes.length > 2 && (
               <div className="mb-8 flex flex-wrap items-center gap-2">
                 {projectTypes.map((type) => {
@@ -177,7 +151,6 @@ export function ProjectsSection({
               </div>
             )}
 
-            {/* Large 3D Tilt Project Cards */}
             <div className="grid gap-7 md:grid-cols-2">
               {filteredProjects.map((project, idx) => {
                 const isWide = idx === 0 && filteredProjects.length % 2 === 1;
@@ -205,7 +178,6 @@ export function ProjectsSection({
                         isWide ? 'lg:flex-row lg:items-center' : ''
                       }`}
                     >
-                      {/* Real Project Preview Media */}
                       <div
                         className={`relative overflow-hidden rounded-2xl border border-slate-500/20 bg-slate-950/50 ${
                           isWide ? 'lg:w-1/2' : 'w-full'
@@ -228,7 +200,6 @@ export function ProjectsSection({
                         )}
                       </div>
 
-                      {/* Project Info */}
                       <div className={isWide ? 'lg:w-1/2' : ''}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span
@@ -267,7 +238,6 @@ export function ProjectsSection({
                           {shortDesc}
                         </p>
 
-                        {/* Services & Tech */}
                         {(project.servicesUsed.length > 0 || project.techStack.length > 0) && (
                           <div className="mt-4 flex flex-wrap gap-1.5">
                             {[...project.servicesUsed, ...project.techStack]
@@ -284,7 +254,6 @@ export function ProjectsSection({
                           </div>
                         )}
 
-                        {/* Key Highlights preview */}
                         {highlights.length > 0 && (
                           <ul className="mt-4 space-y-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
                             {highlights.slice(0, 2).map((h) => (
