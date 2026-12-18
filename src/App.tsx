@@ -65,6 +65,10 @@ export function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [scrollVelocity, setScrollVelocity] = useState(0);
   const [activeSection, setActiveSection] = useState('hero');
+  const [hoveredService, setHoveredService] = useState<{
+    primary: string;
+    secondary: string;
+  } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const stageIndex = useMemo(() => getStageIndexForSection(activeSection), [activeSection]);
@@ -93,6 +97,11 @@ export function App() {
     applyPaletteToDocument(activePalette);
     worldRef.current?.setPalette(activePalette);
   }, [activePalette]);
+
+  // Temporary 3D Gem & Ambient Mood Preview when hovering a Service Card
+  useEffect(() => {
+    worldRef.current?.setAccentOverride(hoveredService);
+  }, [hoveredService]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -300,15 +309,19 @@ export function App() {
         </div>
       )}
 
-      {/* Futuristic Ambient Depth Orbs shifting visibly across all 7 scroll themes */}
+      {/* Futuristic Ambient Depth Orbs shifting visibly across all 7 scroll themes (and service hover) */}
       <div className="pointer-events-none fixed inset-0 z-[2] overflow-hidden">
         <div
-          className="absolute -left-24 -top-24 h-[24rem] w-[24rem] rounded-full blur-[95px] transition-colors duration-700 sm:h-[36rem] sm:w-[36rem] sm:blur-[135px]"
-          style={{ backgroundColor: activePalette.glow1 }}
+          className="absolute -left-24 -top-24 h-[24rem] w-[24rem] rounded-full blur-[95px] transition-colors duration-500 sm:h-[36rem] sm:w-[36rem] sm:blur-[135px]"
+          style={{
+            backgroundColor: hoveredService ? `${hoveredService.primary}44` : activePalette.glow1,
+          }}
         />
         <div
-          className="absolute right-[-10%] top-[34%] h-[24rem] w-[24rem] rounded-full blur-[95px] transition-colors duration-700 sm:h-[38rem] sm:w-[38rem] sm:blur-[140px]"
-          style={{ backgroundColor: activePalette.glow2 }}
+          className="absolute right-[-10%] top-[34%] h-[24rem] w-[24rem] rounded-full blur-[95px] transition-colors duration-500 sm:h-[38rem] sm:w-[38rem] sm:blur-[140px]"
+          style={{
+            backgroundColor: hoveredService ? `${hoveredService.secondary}44` : activePalette.glow2,
+          }}
         />
         <div
           className="hidden sm:block absolute bottom-[-14%] left-[25%] h-[30rem] w-[30rem] rounded-full blur-[130px] transition-colors duration-700"
@@ -398,7 +411,13 @@ export function App() {
               audioRef.current?.playChime(783.99);
             }}
           />
-          <ServicesSection lang={lang} />
+          <ServicesSection
+            lang={lang}
+            onHoverService={(accent) => {
+              if (accent) audioRef.current?.playChime(523.25);
+              setHoveredService(accent);
+            }}
+          />
           <ProjectsSection
             lang={lang}
             projects={STUDIO_CONFIG.projects}
@@ -417,6 +436,7 @@ export function App() {
             contact={STUDIO_CONFIG.contact}
             onNotify={showToast}
             onSuccessAudio={() => audioRef.current?.playSuccess()}
+            onNavigateSection={handleNavigateSection}
           />
         </main>
       )}

@@ -66,6 +66,10 @@ export function AIWorkflowSection({ lang }: AIWorkflowSectionProps) {
         }`}
       >
         <div className="glass-surface relative overflow-hidden rounded-[2rem] p-7 sm:p-12">
+          {/* Animated Rotating Border Beam */}
+          <div aria-hidden="true" className="border-beam-layer">
+            <div className="border-beam-spinner" />
+          </div>
           <div
             className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full blur-3xl transition-colors duration-700"
             style={{ backgroundColor: 'var(--glow-cyan)' }}

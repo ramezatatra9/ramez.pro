@@ -69,6 +69,9 @@ export class HeroWorld {
   private targetPrimary = new THREE.Color('#22d3ee');
   private targetSecondary = new THREE.Color('#3b82f6');
   private targetTertiary = new THREE.Color('#818cf8');
+  private palettePrimary = new THREE.Color('#22d3ee');
+  private paletteSecondary = new THREE.Color('#3b82f6');
+  private paletteTertiary = new THREE.Color('#818cf8');
   private currentPrimary = new THREE.Color('#22d3ee');
   private currentSecondary = new THREE.Color('#3b82f6');
   private currentTertiary = new THREE.Color('#818cf8');
@@ -431,9 +434,12 @@ export class HeroWorld {
 
   public setPalette(palette: ScrollPalette): void {
     this.targetFogColor.set(palette.bg);
-    this.targetPrimary.set(palette.primary);
-    this.targetSecondary.set(palette.secondary);
-    this.targetTertiary.set(palette.tertiary);
+    this.palettePrimary.set(palette.primary);
+    this.paletteSecondary.set(palette.secondary);
+    this.paletteTertiary.set(palette.tertiary);
+    this.targetPrimary.copy(this.palettePrimary);
+    this.targetSecondary.copy(this.paletteSecondary);
+    this.targetTertiary.copy(this.paletteTertiary);
     this.targetNameForm = palette.nameForm;
     this.gemMode = palette.gemMode;
     this.pulseEnergy = Math.max(this.pulseEnergy, 0.75);
@@ -441,6 +447,19 @@ export class HeroWorld {
       this.morphBlend = this.targetNameForm === 'RAMEZ' ? 1 : 0;
       this.renderOnce();
     }
+  }
+
+  public setAccentOverride(accent: { primary: string; secondary: string } | null): void {
+    if (accent) {
+      this.targetPrimary.set(accent.primary);
+      this.targetSecondary.set(accent.secondary);
+      this.targetTertiary.set(accent.primary);
+    } else {
+      this.targetPrimary.copy(this.palettePrimary);
+      this.targetSecondary.copy(this.paletteSecondary);
+      this.targetTertiary.copy(this.paletteTertiary);
+    }
+    if (this.reducedMotion) this.renderOnce();
   }
 
   public setLang(lang: LangCode): void {

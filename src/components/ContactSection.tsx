@@ -5,6 +5,7 @@ import {
   Cpu,
   Database,
   ExternalLink,
+  FileCode2,
   Globe,
   Layers,
   Mail,
@@ -29,6 +30,7 @@ interface ContactSectionProps {
   contact: StudioContactConfig;
   onNotify: (msg: string) => void;
   onSuccessAudio: () => void;
+  onNavigateSection: (id: string) => void;
 }
 
 const SERVICE_ICONS: Record<string, typeof Globe> = {
@@ -45,6 +47,7 @@ export function ContactSection({
   contact,
   onNotify,
   onSuccessAudio,
+  onNavigateSection,
 }: ContactSectionProps) {
   const { ref, visible } = useReveal(0.1);
   const t = getCopy(lang);
@@ -58,6 +61,7 @@ export function ContactSection({
   const [description, setDescription] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const [submittedPayload, setSubmittedPayload] = useState<{
     name: string;
     email: string;
@@ -94,6 +98,8 @@ export function ContactSection({
     }
 
     setSubmitting(true);
+    setScanning(true);
+
     const payload = {
       name: trimmedName,
       email: trimmedEmail,
@@ -103,18 +109,21 @@ export function ContactSection({
       description: trimmedDesc,
     };
 
-    if (contact.webhookUrl.trim()) {
-      try {
-        await fetch(contact.webhookUrl.trim(), {
+    const webhookPromise = contact.webhookUrl.trim()
+      ? fetch(contact.webhookUrl.trim(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(payload),
-        });
-      } catch {
-        // Fallback to direct Email / WhatsApp buttons below
-      }
-    }
+        }).catch(() => undefined)
+      : Promise.resolve();
 
+    // Smooth 650ms scanline transmission sweep
+    await Promise.all([
+      webhookPromise,
+      new Promise((resolve) => window.setTimeout(resolve, 650)),
+    ]);
+
+    setScanning(false);
     setSubmitting(false);
     setSubmittedPayload(payload);
     onSuccessAudio();
@@ -152,8 +161,21 @@ export function ContactSection({
     { id: 'instagram', label: 'Instagram', url: contact.instagramUrl, color: '#a855f7' },
   ].filter((s) => s.url.trim().length > 0);
 
+  const activeServiceObj =
+    SERVICE_ITEMS.find((s) => s.titleEn === serviceType) || SERVICE_ITEMS[0];
+  const hasLiveDraft = name.trim().length > 0 || description.trim().length > 0 || budget.trim().length > 0;
+
+  const footerLinks = [
+    { id: 'hero', label: t.nav.home },
+    { id: 'services', label: t.nav.services },
+    { id: 'projects', label: t.nav.projects },
+    { id: 'workflow', label: t.nav.workflow },
+    { id: 'ai-workflow', label: t.nav.ai },
+    { id: 'about', label: t.nav.about },
+  ];
+
   return (
-    <section id="contact" className="relative py-24 pb-20 sm:py-32">
+    <section id="contact" className="relative py-24 pb-16 sm:py-32">
       <div
         ref={ref}
         className={`mx-auto max-w-6xl px-5 sm:px-8 transition-all duration-1000 ease-out ${
@@ -258,6 +280,66 @@ export function ContactSection({
                   </a>
                 </div>
               )}
+
+              {/* Live Project Brief Preview Card */}
+              {!submittedPayload && (
+                <div
+                  className={`glass-surface mt-4 rounded-2xl p-4 transition-all duration-300 ${
+                    hasLiveDraft ? 'opacity-100' : 'opacity-75'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-500/20 pb-2.5">
+                    <div className="flex items-center gap-2 font-mono-tech text-[10px] font-bold" style={{ color: 'var(--accent-cyan)' }}>
+                      <FileCode2 className="h-3.5 w-3.5" />
+                      <span>
+                        {lang === 'ar' ? 'معاينة ملخص الطلب المباشر' : 'LIVE PROJECT BRIEF PREVIEW'}
+                      </span>
+                    </div>
+                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono-tech text-[9px] font-semibold text-emerald-400">
+                      {hasLiveDraft ? 'SYNCED' : 'READY'}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span style={{ color: 'var(--text-muted)' }}>
+                        {lang === 'ar' ? 'الخدمة:' : 'Service:'}
+                      </span>
+                      <span className="font-semibold" style={{ color: 'var(--accent-cyan)' }}>
+                        {lang === 'ar' ? activeServiceObj.titleAr : activeServiceObj.titleEn}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span style={{ color: 'var(--text-muted)' }}>
+                        {lang === 'ar' ? 'العميل:' : 'Client:'}
+                      </span>
+                      <span className="truncate font-medium" style={{ color: 'var(--text-primary)' }}>
+                        {name.trim() || (lang === 'ar' ? 'بانتظار الاسم...' : 'Waiting for name...')}
+                      </span>
+                    </div>
+                    {budget.trim() && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span style={{ color: 'var(--text-muted)' }}>
+                          {lang === 'ar' ? 'الميزانية:' : 'Budget:'}
+                        </span>
+                        <span className="font-mono-tech text-[11px]" style={{ color: 'var(--accent-violet)' }}>
+                          {budget.trim()}
+                        </span>
+                      </div>
+                    )}
+                    {description.trim() && (
+                      <p
+                        className={`mt-2 line-clamp-2 rounded-xl border border-slate-500/15 bg-slate-500/10 px-2.5 py-1.5 text-[11px] ${
+                          lang === 'ar' ? 'font-arabic' : ''
+                        }`}
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {description.trim()}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {socialItems.length > 0 && (
@@ -290,10 +372,26 @@ export function ContactSection({
           </div>
 
           <div className="lg:col-span-7">
-            <TiltCard accentColor="#3b82f6" className="p-6 sm:p-8">
+            <TiltCard accentColor="#3b82f6" beam className="p-6 sm:p-8">
+              {/* Futuristic Scanline Sweep during form transmission */}
+              {scanning && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-3xl bg-slate-950/35 backdrop-blur-[2px]"
+                >
+                  <div
+                    className="animate-scanline h-24 w-full"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, transparent, var(--glow-cyan), var(--accent-cyan), transparent)',
+                    }}
+                  />
+                </div>
+              )}
+
               {submittedPayload ? (
                 <div className="flex min-h-[380px] flex-col items-center justify-center text-center">
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 shadow-[0_0_24px_rgba(16,185,129,0.3)]">
                     <Check className="h-7 w-7" />
                   </div>
                   <h3
@@ -506,7 +604,13 @@ export function ContactSection({
                     className="theme-gradient-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-slate-950"
                   >
                     <Send className="h-4 w-4" />
-                    <span>{submitting ? '...' : t.contact.form.submit}</span>
+                    <span>
+                      {submitting
+                        ? lang === 'ar'
+                          ? 'جارٍ التجهيز...'
+                          : 'Transmitting...'
+                        : t.contact.form.submit}
+                    </span>
                   </MagneticButton>
                 </form>
               )}
@@ -514,12 +618,60 @@ export function ContactSection({
           </div>
         </div>
 
-        <footer className="mt-20 flex flex-wrap items-center justify-between gap-4 border-t border-slate-500/20 pt-8 text-xs">
-          <div className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
-            © {new Date().getFullYear()} {t.footer.rights}
+        {/* Luxury Interactive Studio Signature Footer */}
+        <footer className="glass-surface relative mt-24 overflow-hidden rounded-[2rem] p-7 sm:p-10">
+          <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 font-mono-tech text-[10px] font-bold text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>
+                  {lang === 'ar'
+                    ? 'استوديو مدعوم بالذكاء الاصطناعي · متاح للمشاريع الجديدة'
+                    : 'AI-Assisted · Open for Projects'}
+                </span>
+              </div>
+
+              <p
+                className={`max-w-md text-xs leading-relaxed sm:text-sm ${
+                  lang === 'ar' ? 'font-arabic' : ''
+                }`}
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {t.footer.rights}
+              </p>
+            </div>
+
+            {/* Quick Interactive Section Links */}
+            <nav aria-label="Footer navigation" className="flex flex-wrap gap-2">
+              {footerLinks.map((lnk) => (
+                <button
+                  key={lnk.id}
+                  type="button"
+                  onClick={() => onNavigateSection(lnk.id)}
+                  data-cursor="Go"
+                  className={`cursor-pointer rounded-xl border border-slate-500/20 bg-slate-500/10 px-3.5 py-2 text-xs font-semibold transition hover:border-cyan-400/50 ${
+                    lang === 'ar' ? 'font-arabic' : ''
+                  }`}
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {lnk.label}
+                </button>
+              ))}
+            </nav>
           </div>
-          <div className="font-mono-tech" style={{ color: 'var(--text-muted)' }}>
-            {t.footer.builtWith}
+
+          {/* Large Translucent Watermark Wordmark */}
+          <div className="mt-8 border-t border-slate-500/15 pt-6 text-center">
+            <div className="theme-gradient-text select-none font-display text-4xl font-extrabold tracking-[0.26em] opacity-30 sm:text-6xl lg:text-7xl">
+              RAMEZ PRO
+            </div>
+            <div
+              className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px]"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              <span>© {new Date().getFullYear()} ramez.pro</span>
+              <span>{t.footer.builtWith}</span>
+            </div>
           </div>
         </footer>
       </div>

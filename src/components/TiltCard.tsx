@@ -5,6 +5,7 @@ interface TiltCardProps {
   children: ReactNode;
   accentColor?: string;
   className?: string;
+  beam?: boolean;
   onClick?: () => void;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
@@ -12,13 +13,14 @@ interface TiltCardProps {
 }
 
 /**
- * Interactive 3D perspective glass card with mouse-following specular reflections.
- * Automatically disables heavy pointer tilt on touch/mobile devices.
+ * Interactive 3D perspective glass card with mouse-following specular reflections
+ * and optional rotating Animated Border Beam.
  */
 export function TiltCard({
   children,
   accentColor = '#22d3ee',
   className = '',
+  beam = false,
   onClick,
   onMouseEnter,
   onMouseLeave,
@@ -79,6 +81,13 @@ export function TiltCard({
       }
       className={`glass-surface relative overflow-hidden rounded-3xl ${className}`}
     >
+      {/* Optional Animated Rotating Conic Border Beam */}
+      {beam && (
+        <div aria-hidden="true" className="border-beam-layer">
+          <div className="border-beam-spinner" />
+        </div>
+      )}
+
       {/* Dynamic glass reflection & radial spotlight */}
       <div
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { SERVICE_ITEMS, type LangCode } from '../data/studioStore';
 import { useReveal } from '../hooks/useReveal';
 import { getCopy } from '../i18n/translations';
@@ -7,10 +8,12 @@ import { TiltCard } from './TiltCard';
 
 interface ServicesSectionProps {
   lang: LangCode;
+  onHoverService?: (accent: { primary: string; secondary: string } | null) => void;
 }
 
-export function ServicesSection({ lang }: ServicesSectionProps) {
+export function ServicesSection({ lang, onHoverService }: ServicesSectionProps) {
   const { ref, visible } = useReveal(0.1);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const t = getCopy(lang);
 
   return (
@@ -51,7 +54,16 @@ export function ServicesSection({ lang }: ServicesSectionProps) {
             <TiltCard
               key={service.id}
               accentColor={service.accent}
+              beam={hoveredId === service.id}
               cursorLabel="Service"
+              onMouseEnter={() => {
+                setHoveredId(service.id);
+                onHoverService?.({ primary: service.accent, secondary: service.secondary });
+              }}
+              onMouseLeave={() => {
+                setHoveredId(null);
+                onHoverService?.(null);
+              }}
               className="group p-6 sm:p-7"
             >
               <div className="flex h-full flex-col justify-between gap-6">
