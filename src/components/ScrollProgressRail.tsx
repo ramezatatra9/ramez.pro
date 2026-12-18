@@ -1,26 +1,27 @@
 import type { LangCode } from '../data/studioStore';
+import type { ScrollPalette } from '../data/themeStages';
 
 interface ScrollProgressRailProps {
   progress: number;
   activeSection: string;
+  stageIndex: number;
+  palette: ScrollPalette;
   lang: LangCode;
   onNavigate: (id: string) => void;
 }
 
-const SECTIONS = [
-  { id: 'hero', label: '00' },
-  { id: 'services', label: '01' },
-  { id: 'projects', label: '02' },
-  { id: 'workflow', label: '03' },
-  { id: 'ai-workflow', label: '04' },
-  { id: 'progress', label: '05' },
-  { id: 'about', label: '06' },
-  { id: 'contact', label: '07' },
+const STAGES = [
+  { id: 'hero', letter: 'R', stage: 0 },
+  { id: 'services', letter: 'A', stage: 1 },
+  { id: 'workflow', letter: 'M', stage: 2 },
+  { id: 'about', letter: 'E', stage: 3 },
+  { id: 'contact', letter: 'Z', stage: 4 },
 ];
 
 export function ScrollProgressRail({
   progress,
-  activeSection,
+  stageIndex,
+  palette,
   lang,
   onNavigate,
 }: ScrollProgressRailProps) {
@@ -32,43 +33,55 @@ export function ScrollProgressRail({
         isRtl ? 'left-4' : 'right-4'
       }`}
     >
-      <div className="font-mono-tech text-[10px]" style={{ color: 'var(--text-muted)' }}>
+      <div className="font-mono-tech text-[10px]" style={{ color: palette.primary }}>
         {Math.round(progress * 100)}%
       </div>
 
-      <div className="relative flex flex-col items-center gap-2.5 py-2">
+      <div className="relative flex flex-col items-center gap-3 py-2">
         <div className="absolute bottom-2 top-2 w-[2px] rounded-full bg-slate-500/20">
           <div
-            className="w-full rounded-full bg-gradient-to-b from-cyan-400 via-blue-500 to-violet-500 transition-all duration-150"
-            style={{ height: `${Math.round(progress * 100)}%` }}
+            className="w-full rounded-full transition-all duration-300"
+            style={{
+              height: `${Math.round(progress * 100)}%`,
+              background: `linear-gradient(180deg, ${palette.primary}, ${palette.secondary}, ${palette.tertiary})`,
+            }}
           />
         </div>
 
-        {SECTIONS.map((sec) => {
-          const isActive = activeSection === sec.id;
+        {STAGES.map((item) => {
+          const isActive = stageIndex === item.stage;
           return (
             <button
-              key={sec.id}
+              key={item.id}
               type="button"
-              onClick={() => onNavigate(sec.id)}
-              data-cursor={sec.label}
-              aria-label={`Jump to ${sec.id}`}
-              className="group relative z-10 flex cursor-pointer items-center"
+              onClick={() => onNavigate(item.id)}
+              data-cursor={item.letter}
+              aria-label={`Jump to ${item.id}`}
+              className="group relative z-10 flex cursor-pointer items-center justify-center"
             >
               <span
-                className={`block h-2.5 w-2.5 rounded-full border transition-all duration-300 ${
-                  isActive
-                    ? 'scale-125 border-cyan-300 bg-cyan-400 shadow-[0_0_12px_#22d3ee]'
-                    : 'border-slate-500/50 bg-slate-900/60 group-hover:border-cyan-400'
+                className={`flex h-6 w-6 items-center justify-center rounded-full border font-display text-[10px] font-bold transition-all duration-300 ${
+                  isActive ? 'scale-115 text-slate-950' : 'border-slate-500/40 bg-slate-950/60 text-slate-400 group-hover:text-white'
                 }`}
-              />
+                style={
+                  isActive
+                    ? {
+                        backgroundColor: palette.primary,
+                        borderColor: palette.primary,
+                        boxShadow: `0 0 14px ${palette.primary}`,
+                      }
+                    : undefined
+                }
+              >
+                {item.letter}
+              </span>
               <span
-                className={`glass-surface-strong pointer-events-none absolute rounded-md px-2 py-0.5 font-mono-tech text-[10px] uppercase tracking-wider opacity-0 transition group-hover:opacity-100 ${
-                  isRtl ? 'left-6' : 'right-6'
+                className={`glass-surface-strong pointer-events-none absolute whitespace-nowrap rounded-md px-2 py-0.5 font-mono-tech text-[10px] uppercase tracking-wider opacity-0 transition group-hover:opacity-100 ${
+                  isRtl ? 'left-8' : 'right-8'
                 }`}
                 style={{ color: 'var(--text-primary)' }}
               >
-                {sec.label}
+                {item.id}
               </span>
             </button>
           );

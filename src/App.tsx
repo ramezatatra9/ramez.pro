@@ -1,10 +1,15 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import {
   STUDIO_CONFIG,
   type LangCode,
   type ThemeMode,
 } from './data/studioStore';
+import {
+  applyPaletteToDocument,
+  getPaletteForStage,
+  getStageIndexForSection,
+} from './data/themeStages';
 import { HeroWorld } from './scene/HeroWorld';
 import { AmbientAudio } from './audio/AmbientAudio';
 import { isMobileOrTouch, isWebGLAvailable, prefersReducedMotion } from './utils/performance';
@@ -76,6 +81,9 @@ export function App() {
   const [activeSection, setActiveSection] = useState('hero');
   const [toast, setToast] = useState<string | null>(null);
 
+  const stageIndex = useMemo(() => getStageIndexForSection(activeSection), [activeSection]);
+  const activePalette = useMemo(() => getPaletteForStage(theme, stageIndex), [theme, stageIndex]);
+
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     window.setTimeout(() => {
@@ -96,17 +104,19 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#040814' : '#f3f6fc');
-    }
     try {
       localStorage.setItem('ramez_pro_theme', theme);
     } catch {
       // ignore
     }
-    worldRef.current?.setTheme(theme);
+    worldRef.current?.setThemeMode(theme);
   }, [theme]);
+
+  // Dynamically apply each of the 5 scroll-reactive theme worlds (initial + 4 additional moods)
+  useEffect(() => {
+    applyPaletteToDocument(activePalette);
+    worldRef.current?.setPalette(activePalette);
+  }, [activePalette]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -135,7 +145,8 @@ export function App() {
     if (canWebGL && canvasHostRef.current) {
       try {
         world = new HeroWorld(canvasHostRef.current);
-        world.setTheme(theme);
+        world.setThemeMode(theme);
+        world.setPalette(activePalette);
         world.setLang(lang);
         worldRef.current = world;
       } catch {
@@ -143,7 +154,6 @@ export function App() {
       }
     }
 
-    // Use Lenis smooth wheel ONLY on desktop (native touch scroll on mobile for zero lag!)
     const useLenis = !prefersReducedMotion() && !isMobileOrTouch();
     let lenis: Lenis | null = null;
     if (useLenis) {
@@ -290,10 +300,10 @@ export function App() {
 
   return (
     <div
-      className="relative min-h-screen transition-colors duration-400"
+      className="relative min-h-screen transition-colors duration-700"
       style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
     >
-      {/* Fixed 3D WebGL Engine */}
+      {/* Fixed 3D WebGL Kinetic Constellation & 5-Theme Morphing Horizon */}
       <div
         ref={canvasHostRef}
         className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-500 ${
@@ -305,8 +315,8 @@ export function App() {
       {!webglSupported && (
         <div className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
           <div className="relative flex h-64 w-64 items-center justify-center rounded-full border border-cyan-400/25 bg-gradient-to-br from-blue-500/15 via-violet-500/15 to-cyan-400/15 animate-float-slow sm:h-72 sm:w-72">
-            <span className="font-display text-4xl font-extrabold tracking-[0.25em] text-cyan-400/35">
-              RAMEZ
+            <span className="font-display text-6xl font-extrabold text-cyan-400/35">
+              {['R', 'A', 'M', 'E', 'Z'][stageIndex]}
             </span>
             <div className="absolute -inset-8 rounded-full border border-cyan-400/20 animate-orbit-slow" />
             <div className="absolute -inset-16 rounded-full border border-violet-400/20 animate-orbit-reverse" />
@@ -314,14 +324,14 @@ export function App() {
         </div>
       )}
 
-      {/* Futuristic Ambient Depth Orbs (desktop & subtle mobile) */}
+      {/* Futuristic Ambient Depth Orbs shifting dynamically with the 5 scroll themes */}
       <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden">
         <div
-          className="absolute -left-28 -top-28 h-[22rem] w-[22rem] rounded-full blur-[90px] sm:h-[34rem] sm:w-[34rem] sm:blur-[130px]"
+          className="absolute -left-28 -top-28 h-[22rem] w-[22rem] rounded-full blur-[90px] transition-colors duration-700 sm:h-[34rem] sm:w-[34rem] sm:blur-[130px]"
           style={{ backgroundColor: 'var(--glow-blue)' }}
         />
         <div
-          className="absolute right-[-12%] top-[32%] h-[22rem] w-[22rem] rounded-full blur-[95px] sm:h-[36rem] sm:w-[36rem] sm:blur-[140px]"
+          className="absolute right-[-12%] top-[32%] h-[22rem] w-[22rem] rounded-full blur-[95px] transition-colors duration-700 sm:h-[36rem] sm:w-[36rem] sm:blur-[140px]"
           style={{ backgroundColor: 'var(--glow-violet)' }}
         />
       </div>
@@ -329,8 +339,8 @@ export function App() {
       {/* Subtle Micro-Dot Texture */}
       <div className="noise-overlay pointer-events-none fixed inset-0 z-[1] hidden opacity-35 sm:block" />
 
-      {/* Color-Inverting Cursor Lens + Ambient Spotlight + Click Ripple */}
-      <CursorSpotlight theme={theme} />
+      {/* Harmonized Cursor Lens + Ambient Spotlight + Click Ripple */}
+      <CursorSpotlight theme={theme} palette={activePalette} />
       <ClickRipple onBurst={() => worldRef.current?.triggerPulse()} />
 
       {/* Minimal Cinematic Brand Reveal */}
@@ -349,11 +359,13 @@ export function App() {
         onNavigateSection={handleNavigateSection}
       />
 
-      {/* Vertical Scroll Rail on Desktop */}
+      {/* Kinetic R-A-M-E-Z Vertical Scroll Rail */}
       {isHome && (
         <ScrollProgressRail
           progress={scrollProgress}
           activeSection={activeSection}
+          stageIndex={stageIndex}
+          palette={activePalette}
           lang={lang}
           onNavigate={handleNavigateSection}
         />

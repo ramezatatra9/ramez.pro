@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ThemeMode } from '../data/studioStore';
+import type { ScrollPalette } from '../data/themeStages';
 import { prefersReducedMotion } from '../utils/performance';
 
 interface CursorSpotlightProps {
   theme: ThemeMode;
+  palette: ScrollPalette;
 }
 
 /**
  * Harmonized Futuristic Cursor Lens & Ambient Glass Spotlight.
- * Shifts hues smoothly within the Blue / Violet / Cyan spectrum using backdrop-filter
- * instead of harsh raw inversion, keeping every element aligned with the studio palette.
+ * Dynamically adapts its ambient glow and chromatic border to the active scroll theme world.
  */
-export function CursorSpotlight({ theme }: CursorSpotlightProps) {
+export function CursorSpotlight({ theme, palette }: CursorSpotlightProps) {
   const spotRef = useRef<HTMLDivElement | null>(null);
   const lensRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
@@ -50,10 +51,7 @@ export function CursorSpotlight({ theme }: CursorSpotlightProps) {
         lensRef.current.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`;
       }
       if (spotRef.current) {
-        spotRef.current.style.background =
-          theme === 'dark'
-            ? `radial-gradient(520px circle at ${current.x}px ${current.y}px, rgba(34, 211, 238, 0.085), rgba(139, 92, 246, 0.05) 38%, transparent 72%)`
-            : `radial-gradient(500px circle at ${current.x}px ${current.y}px, rgba(59, 130, 246, 0.085), rgba(139, 92, 246, 0.05) 38%, transparent 72%)`;
+        spotRef.current.style.background = `radial-gradient(520px circle at ${current.x}px ${current.y}px, ${palette.glow1}, ${palette.glow2} 42%, transparent 74%)`;
       }
       raf = requestAnimationFrame(tick);
     };
@@ -67,49 +65,46 @@ export function CursorSpotlight({ theme }: CursorSpotlightProps) {
       document.removeEventListener('mouseleave', onLeave);
       cancelAnimationFrame(raf);
     };
-  }, [theme]);
+  }, [palette]);
 
   if (!visible) return null;
 
   return (
     <>
-      {/* Ambient cursor illumination */}
       <div ref={spotRef} className="pointer-events-none fixed inset-0 z-[2] hidden md:block" />
 
-      {/* Palette-harmonized chromatic glass lens */}
       <div
         ref={lensRef}
         style={{
-          backdropFilter: 'hue-rotate(48deg) saturate(145%) brightness(1.12)',
-          WebkitBackdropFilter: 'hue-rotate(48deg) saturate(145%) brightness(1.12)',
-          background:
-            theme === 'dark'
-              ? 'radial-gradient(circle, rgba(56, 189, 248, 0.1) 0%, rgba(139, 92, 246, 0.08) 70%, transparent 100%)'
-              : 'radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, rgba(124, 58, 237, 0.08) 70%, transparent 100%)',
+          backdropFilter: 'hue-rotate(36deg) saturate(140%) brightness(1.1)',
+          WebkitBackdropFilter: 'hue-rotate(36deg) saturate(140%) brightness(1.1)',
+          background: `radial-gradient(circle, ${palette.glow3} 0%, ${palette.glow2} 70%, transparent 100%)`,
+          borderColor: expanded ? palette.primary : palette.tertiary,
           boxShadow: expanded
-            ? '0 0 28px rgba(34, 211, 238, 0.25), inset 0 0 14px rgba(139, 92, 246, 0.2)'
-            : '0 0 16px rgba(59, 130, 246, 0.14)',
+            ? `0 0 28px ${palette.glow1}, inset 0 0 14px ${palette.glow2}`
+            : `0 0 16px ${palette.glow2}`,
         }}
         className={`pointer-events-none fixed left-0 top-0 z-50 hidden items-center justify-center rounded-full border transition-[width,height,margin,border-color,box-shadow] duration-200 ease-out md:flex ${
-          expanded
-            ? '-ml-10 -mt-10 h-20 w-20 border-cyan-400/65'
-            : '-ml-5 -mt-5 h-10 w-10 border-violet-400/45'
+          expanded ? '-ml-10 -mt-10 h-20 w-20' : '-ml-5 -mt-5 h-10 w-10'
         }`}
       >
         {label && (
           <span
             className="font-mono-tech text-[9px] font-bold tracking-widest uppercase"
-            style={{ color: theme === 'dark' ? '#a5f3fc' : '#1d4ed8' }}
+            style={{ color: theme === 'dark' ? '#f8fafc' : '#0f172a' }}
           >
             {label}
           </span>
         )}
       </div>
 
-      {/* Precision center dot */}
       <div
         ref={dotRef}
-        className="pointer-events-none fixed left-0 top-0 z-50 -ml-1 -mt-1 hidden h-2 w-2 rounded-full bg-gradient-to-r from-cyan-400 to-violet-400 shadow-[0_0_10px_#22d3ee] md:block"
+        style={{
+          backgroundColor: palette.primary,
+          boxShadow: `0 0 10px ${palette.primary}`,
+        }}
+        className="pointer-events-none fixed left-0 top-0 z-50 -ml-1 -mt-1 hidden h-2 w-2 rounded-full md:block"
       />
     </>
   );

@@ -7,22 +7,36 @@ interface EntranceScreenProps {
   onDone: () => void;
 }
 
+const LETTERS = ['R', 'A', 'M', 'E', 'Z'];
+
 /**
- * Effortless, distraction-free cinematic brand reveal displaying RAMEZ.
+ * Effortless kinetic brand reveal animating R · A · M · E · Z into the 3D scene.
  */
 export function EntranceScreen({ theme, onDone }: EntranceScreenProps) {
   const [fading, setFading] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(0);
   const isDark = theme === 'dark';
 
   useEffect(() => {
     const reduced = prefersReducedMotion();
-    const holdMs = reduced ? 120 : 620;
-    const fadeMs = reduced ? 150 : 480;
+    if (reduced) {
+      const t1 = window.setTimeout(() => setFading(true), 120);
+      const t2 = window.setTimeout(onDone, 260);
+      return () => {
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+      };
+    }
 
-    const t1 = window.setTimeout(() => setFading(true), holdMs);
-    const t2 = window.setTimeout(onDone, holdMs + fadeMs);
+    const stepTimer = window.setInterval(() => {
+      setActiveIdx((prev) => (prev < LETTERS.length - 1 ? prev + 1 : prev));
+    }, 125);
+
+    const t1 = window.setTimeout(() => setFading(true), 760);
+    const t2 = window.setTimeout(onDone, 1220);
 
     return () => {
+      window.clearInterval(stepTimer);
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
@@ -43,19 +57,33 @@ export function EntranceScreen({ theme, onDone }: EntranceScreenProps) {
           : 'radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.12), #f3f6fc 70%)',
       }}
     >
-      <div className="flex flex-col items-center gap-3.5 text-center">
-        <div className="rounded-2xl border border-cyan-400/30 bg-gradient-to-br from-cyan-400/10 via-blue-500/10 to-violet-500/15 px-7 py-3.5 shadow-[0_0_40px_rgba(34,211,238,0.2)]">
-          <span className="font-display text-3xl font-extrabold tracking-[0.28em] uppercase bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent sm:text-4xl">
-            RAMEZ
-          </span>
+      <div className="flex flex-col items-center gap-4 text-center">
+        <div className="flex items-center gap-2.5 sm:gap-3.5">
+          {LETTERS.map((ch, idx) => {
+            const lit = idx <= activeIdx;
+            const current = idx === activeIdx;
+            return (
+              <span
+                key={ch}
+                className={`flex h-11 w-11 items-center justify-center rounded-xl border font-display text-lg font-extrabold transition-all duration-300 sm:h-13 sm:w-13 sm:text-xl ${
+                  current
+                    ? 'scale-110 border-cyan-400/70 bg-cyan-400/20 text-cyan-300 shadow-[0_0_24px_rgba(34,211,238,0.35)]'
+                    : lit
+                      ? 'border-blue-400/40 bg-blue-500/10 text-blue-200'
+                      : 'border-slate-500/20 bg-slate-500/5 text-slate-500/50'
+                }`}
+              >
+                {ch}
+              </span>
+            );
+          })}
         </div>
 
-        <div className="font-mono-tech text-[11px] font-semibold tracking-[0.36em] uppercase" style={{ color: 'var(--text-muted)' }}>
-          DIGITAL STUDIO
-        </div>
-
-        <div className="h-[2px] w-28 overflow-hidden rounded-full bg-slate-500/20">
-          <div className="h-full w-full origin-left bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 animate-pulse" />
+        <div className="h-[2px] w-32 overflow-hidden rounded-full bg-slate-500/20">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 transition-all duration-200"
+            style={{ width: `${((activeIdx + 1) / LETTERS.length) * 100}%` }}
+          />
         </div>
       </div>
     </div>
