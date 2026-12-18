@@ -40,10 +40,10 @@ export function HeroSection({ lang, scrollProgress, onNavigate }: HeroSectionPro
         }}
       >
         <div className="max-w-2xl">
-          {/* Status badge: ramez.pro · rotating programming specialty */}
+          {/* Status badge: RAMEZ PRO · rotating programming specialty */}
           <div className="glass-surface mb-6 inline-flex flex-wrap items-center gap-2.5 rounded-full px-4 py-1.5">
             <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
-            <span className="font-mono-tech text-xs font-semibold tracking-wider text-cyan-400 lowercase">
+            <span className="font-mono-tech text-xs font-semibold tracking-wider text-cyan-400 uppercase">
               {t.hero.eyebrow}
             </span>
             <span style={{ color: 'var(--text-muted)' }}>·</span>

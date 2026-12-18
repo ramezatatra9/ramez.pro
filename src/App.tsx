@@ -212,12 +212,8 @@ export function App() {
     worldRef.current?.setPaused(!isHome);
   }, [route]);
 
-  const handleEnterExperience = useCallback((withAudio: boolean) => {
+  const handleFinishIntro = useCallback(() => {
     setEntered(true);
-    if (withAudio && audioRef.current) {
-      audioRef.current.playIntroAndStart();
-      setSoundEnabled(true);
-    }
   }, []);
 
   const handleNavigateSection = useCallback(
@@ -335,10 +331,8 @@ export function App() {
       <CursorSpotlight theme={theme} />
       <ClickRipple onBurst={() => worldRef.current?.triggerPulse()} />
 
-      {/* Cinematic Entrance Screen */}
-      {!entered && (
-        <EntranceScreen lang={lang} theme={theme} onEnter={handleEnterExperience} />
-      )}
+      {/* Minimal Cinematic Brand Reveal */}
+      {!entered && <EntranceScreen theme={theme} onDone={handleFinishIntro} />}
 
       {/* Top Glass Navigation */}
       <Navbar

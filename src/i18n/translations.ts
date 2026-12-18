@@ -31,7 +31,7 @@ export const COPY = {
       contact: 'Contact',
     },
     entrance: {
-      eyebrow: 'ramez.pro',
+      eyebrow: 'RAMEZ PRO',
       title: 'Ramez Pro — Digital Studio',
       subtitle:
         'AI-assisted software engineering, modern web & mobile systems, and interactive 3D experiences.',
@@ -40,7 +40,7 @@ export const COPY = {
       loading: 'Preparing Studio',
     },
     hero: {
-      eyebrow: 'ramez.pro',
+      eyebrow: 'RAMEZ PRO',
       brandLine: 'Ramez Pro',
       headlineMain: 'We Build Intelligent Digital Experiences.',
       headlineSub: 'نحوّل الأفكار إلى تجارب رقمية استثنائية.',
@@ -181,7 +181,7 @@ export const COPY = {
       contact: 'تواصل معنا',
     },
     entrance: {
-      eyebrow: 'ramez.pro',
+      eyebrow: 'RAMEZ PRO',
       title: 'Ramez Pro — استوديو رقمي',
       subtitle:
         'تطوير برمجيات بالذكاء الاصطناعي، مواقع وتطبيقات حديثة، وتجارب تفاعلية ثلاثية الأبعاد.',
@@ -190,7 +190,7 @@ export const COPY = {
       loading: 'تهيئة الاستوديو',
     },
     hero: {
-      eyebrow: 'ramez.pro',
+      eyebrow: 'RAMEZ PRO',
       brandLine: 'Ramez Pro',
       headlineMain: 'نحوّل الأفكار إلى تجارب رقمية استثنائية.',
       headlineSub: 'We Build Intelligent Digital Experiences.',
