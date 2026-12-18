@@ -582,13 +582,13 @@ export class HeroWorld {
     const heroFocus = Math.max(0, 1 - s * 4.5);
 
     const targetX = isMobileViewport
-      ? Math.sin(s * Math.PI * 2) * 0.2
+      ? Math.sin(s * Math.PI * 2) * 0.16
       : heroFocus * 2.7 * heroSideSign + (1 - heroFocus) * Math.sin(s * Math.PI * 2.6) * -2.6;
     const targetY = isMobileViewport
-      ? heroFocus * 1.6 + Math.cos(s * Math.PI * 2) * 0.2
+      ? heroFocus * -1.85 + (1 - heroFocus) * Math.cos(s * Math.PI * 2) * 0.25
       : Math.cos(s * Math.PI * 2.5) * 0.35 + (this.reducedMotion ? 0 : Math.sin(t * 0.9) * 0.14);
-    const targetZ = isMobileViewport ? -1.9 - s * 1.2 : -s * 1.4;
-    const targetScale = isMobileViewport ? 0.62 : 0.96;
+    const targetZ = isMobileViewport ? -1.4 - s * 1.4 : -s * 1.4;
+    const targetScale = isMobileViewport ? 0.52 : 0.96;
 
     this.centerpieceGroup.position.x += (targetX - this.centerpieceGroup.position.x) * ease;
     this.centerpieceGroup.position.y += (targetY - this.centerpieceGroup.position.y) * ease;
