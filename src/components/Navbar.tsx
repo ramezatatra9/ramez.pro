@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Globe, Menu, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
+import { Globe, Menu, Moon, Sparkles, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import type { LangCode, ThemeMode } from '../data/studioStore';
 import { getCopy } from '../i18n/translations';
 
@@ -55,8 +55,8 @@ export function Navbar({
           data-cursor="Home"
           className="flex cursor-pointer items-center gap-2.5 text-start"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-500 font-display text-sm font-extrabold text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.3)]">
-            R
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-500 text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.3)]">
+            <Sparkles className="h-4 w-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
