@@ -1,4 +1,3 @@
-export type ThemeMode = 'dark' | 'light';
 export type LangCode = 'en' | 'ar';
 
 export interface StudioProject {

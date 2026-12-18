@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { CheckCircle2, Cpu, UserCheck } from 'lucide-react';
-import type { LangCode, ThemeMode } from '../data/studioStore';
+import type { LangCode } from '../data/studioStore';
 import { useReveal } from '../hooks/useReveal';
 import { getCopy } from '../i18n/translations';
 import { TiltCard } from './TiltCard';
@@ -9,10 +9,9 @@ const AIChipScene = lazy(() => import('../scene/AIChipScene'));
 
 interface AIWorkflowSectionProps {
   lang: LangCode;
-  theme: ThemeMode;
 }
 
-export function AIWorkflowSection({ lang, theme }: AIWorkflowSectionProps) {
+export function AIWorkflowSection({ lang }: AIWorkflowSectionProps) {
   const { ref, visible } = useReveal(0.1);
   const t = getCopy(lang);
 
@@ -148,7 +147,7 @@ export function AIWorkflowSection({ lang, theme }: AIWorkflowSectionProps) {
                     </div>
                   }
                 >
-                  {visible && <AIChipScene theme={theme} />}
+                  {visible && <AIChipScene />}
                 </Suspense>
               </div>
             </div>

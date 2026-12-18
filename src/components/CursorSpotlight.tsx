@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ThemeMode } from '../data/studioStore';
 import type { ScrollPalette } from '../data/themeStages';
 import { prefersReducedMotion } from '../utils/performance';
 
 interface CursorSpotlightProps {
-  theme: ThemeMode;
   palette: ScrollPalette;
 }
 
@@ -12,7 +10,7 @@ interface CursorSpotlightProps {
  * Harmonized Futuristic Cursor Lens & Ambient Glass Spotlight.
  * Dynamically adapts its ambient glow and chromatic border to the active scroll theme world.
  */
-export function CursorSpotlight({ theme, palette }: CursorSpotlightProps) {
+export function CursorSpotlight({ palette }: CursorSpotlightProps) {
   const spotRef = useRef<HTMLDivElement | null>(null);
   const lensRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
@@ -89,10 +87,7 @@ export function CursorSpotlight({ theme, palette }: CursorSpotlightProps) {
         }`}
       >
         {label && (
-          <span
-            className="font-mono-tech text-[9px] font-bold tracking-widest uppercase"
-            style={{ color: theme === 'dark' ? '#f8fafc' : '#0f172a' }}
-          >
+          <span className="font-mono-tech text-[9px] font-bold tracking-widest text-slate-50 uppercase">
             {label}
           </span>
         )}

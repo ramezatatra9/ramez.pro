@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { LangCode, ThemeMode } from '../data/studioStore';
+import type { LangCode } from '../data/studioStore';
 import { prefersReducedMotion } from '../utils/performance';
 
 interface EntranceScreenProps {
-  theme: ThemeMode;
   lang: LangCode;
   onDone: () => void;
 }
@@ -12,9 +11,8 @@ interface EntranceScreenProps {
  * Refined, ultra-clean luxury reveal on site entry or refresh:
  * Breathing crystal frame, R -> RAMEZ PRO typographic expansion, and silky iris fade.
  */
-export function EntranceScreen({ theme, lang, onDone }: EntranceScreenProps) {
+export function EntranceScreen({ lang, onDone }: EntranceScreenProps) {
   const [phase, setPhase] = useState<'enter' | 'expand' | 'exit'>('enter');
-  const isDark = theme === 'dark';
 
   useEffect(() => {
     const reduced = prefersReducedMotion();
@@ -52,9 +50,8 @@ export function EntranceScreen({ theme, lang, onDone }: EntranceScreenProps) {
           : 'opacity-100 scale-100'
       }`}
       style={{
-        background: isDark
-          ? 'radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.22), rgba(4, 9, 26, 0.99) 68%)'
-          : 'radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.16), rgba(238, 244, 255, 0.99) 70%)',
+        background:
+          'radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.22), rgba(4, 9, 26, 0.99) 68%)',
       }}
     >
       {/* Subtle orbital light ring */}
@@ -64,10 +61,8 @@ export function EntranceScreen({ theme, lang, onDone }: EntranceScreenProps) {
             phase === 'expand' ? 'scale-110 opacity-45' : 'scale-90 opacity-15'
           }`}
           style={{
-            borderColor: isDark ? 'rgba(34, 211, 238, 0.3)' : 'rgba(37, 99, 235, 0.25)',
-            boxShadow: isDark
-              ? '0 0 80px rgba(34, 211, 238, 0.16)'
-              : '0 0 60px rgba(59, 130, 246, 0.12)',
+            borderColor: 'rgba(34, 211, 238, 0.3)',
+            boxShadow: '0 0 80px rgba(34, 211, 238, 0.16)',
           }}
         />
       </div>
@@ -79,11 +74,9 @@ export function EntranceScreen({ theme, lang, onDone }: EntranceScreenProps) {
             phase === 'enter' ? 'scale-95 opacity-80' : 'scale-100 opacity-100'
           }`}
           style={{
-            borderColor: isDark ? 'rgba(56, 189, 248, 0.3)' : 'rgba(59, 130, 246, 0.25)',
-            background: isDark ? 'rgba(10, 18, 42, 0.65)' : 'rgba(255, 255, 255, 0.78)',
-            boxShadow: isDark
-              ? '0 20px 50px -15px rgba(34, 211, 238, 0.28)'
-              : '0 18px 40px -15px rgba(37, 99, 235, 0.18)',
+            borderColor: 'rgba(56, 189, 248, 0.3)',
+            background: 'rgba(10, 18, 42, 0.65)',
+            boxShadow: '0 20px 50px -15px rgba(34, 211, 238, 0.28)',
           }}
         >
           <span className="font-display text-2xl font-extrabold tracking-[0.22em] bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 bg-clip-text text-transparent sm:text-3xl">
@@ -104,7 +97,7 @@ export function EntranceScreen({ theme, lang, onDone }: EntranceScreenProps) {
           className={`text-xs tracking-[0.22em] transition-all duration-700 ${
             lang === 'ar' ? 'font-arabic' : 'font-mono-tech uppercase'
           } ${phase === 'enter' ? 'translate-y-2 opacity-0' : 'translate-y-0 opacity-80'}`}
-          style={{ color: isDark ? '#cbd5e1' : '#334155' }}
+          style={{ color: '#cbd5e1' }}
         >
           {lang === 'ar' ? 'استوديو الحلول الرقمية والذكاء الاصطناعي' : 'AI-POWERED DIGITAL STUDIO'}
         </div>

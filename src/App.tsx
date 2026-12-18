@@ -1,16 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Lenis from 'lenis';
-import {
-  STUDIO_CONFIG,
-  type LangCode,
-  type ThemeMode,
-} from './data/studioStore';
+import { STUDIO_CONFIG, type LangCode } from './data/studioStore';
 import {
   applyPaletteToDocument,
-  DARK_SCROLL_PALETTES,
   getPaletteForStage,
   getStageIndexForSection,
-  LIGHT_SCROLL_PALETTES,
+  SCROLL_PALETTES,
 } from './data/themeStages';
 import { HeroWorld } from './scene/HeroWorld';
 import { AmbientAudio } from './audio/AmbientAudio';
@@ -55,16 +50,6 @@ function getInitialLang(): LangCode {
   return 'en';
 }
 
-function getInitialTheme(): ThemeMode {
-  try {
-    const saved = localStorage.getItem('ramez_pro_theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // ignore
-  }
-  return 'dark';
-}
-
 export function App() {
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
   const worldRef = useRef<HeroWorld | null>(null);
@@ -74,7 +59,6 @@ export function App() {
   const [entered, setEntered] = useState(false);
   const [route, setRoute] = useState<string>(() => window.location.pathname || '/');
   const [lang, setLang] = useState<LangCode>(getInitialLang);
-  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [webglSupported, setWebglSupported] = useState(true);
 
@@ -84,8 +68,7 @@ export function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   const stageIndex = useMemo(() => getStageIndexForSection(activeSection), [activeSection]);
-  const activePalette = useMemo(() => getPaletteForStage(theme, stageIndex), [theme, stageIndex]);
-  const paletteList = theme === 'dark' ? DARK_SCROLL_PALETTES : LIGHT_SCROLL_PALETTES;
+  const activePalette = useMemo(() => getPaletteForStage(stageIndex), [stageIndex]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -104,16 +87,6 @@ export function App() {
     }
     worldRef.current?.setLang(lang);
   }, [lang]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem('ramez_pro_theme', theme);
-    } catch {
-      // ignore
-    }
-    worldRef.current?.setThemeMode(theme);
-  }, [theme]);
 
   // Apply each of the 7 scroll-reactive themes seamlessly to CSS + WebGL
   useEffect(() => {
@@ -148,7 +121,6 @@ export function App() {
     if (canWebGL && canvasHostRef.current) {
       try {
         world = new HeroWorld(canvasHostRef.current);
-        world.setThemeMode(theme);
         world.setPalette(activePalette);
         world.setLang(lang);
         worldRef.current = world;
@@ -283,23 +255,6 @@ export function App() {
     });
   }, [showToast]);
 
-  const handleToggleTheme = useCallback(() => {
-    audioRef.current?.playChime(587.33);
-    setTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      showToast(
-        next === 'light'
-          ? lang === 'ar'
-            ? 'الوضع النهاري اللؤلؤي'
-            : 'Light Mode'
-          : lang === 'ar'
-            ? 'الوضع الليلي المستقبلي'
-            : 'Dark Mode',
-      );
-      return next;
-    });
-  }, [lang, showToast]);
-
   const projectMatch = route.startsWith('/project/') ? route.replace('/project/', '') : null;
   const activeProject = projectMatch
     ? STUDIO_CONFIG.projects.find((p) => p.id === decodeURIComponent(projectMatch))
@@ -314,7 +269,7 @@ export function App() {
     >
       {/* Cross-fading 7-Theme Full-Viewport Atmospheric Gradient Layer */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        {paletteList.map((pal, idx) => (
+        {SCROLL_PALETTES.map((pal, idx) => (
           <div
             key={pal.id}
             className="absolute inset-0 transition-opacity duration-700 ease-out"
@@ -365,11 +320,11 @@ export function App() {
       <div className="noise-overlay pointer-events-none fixed inset-0 z-[2] hidden opacity-35 sm:block" />
 
       {/* Harmonized Cursor Lens + Ambient Spotlight + Click Ripple */}
-      <CursorSpotlight theme={theme} palette={activePalette} />
+      <CursorSpotlight palette={activePalette} />
       <ClickRipple onBurst={() => worldRef.current?.triggerPulse()} />
 
       {/* Refined Brand Reveal on Entry / Refresh */}
-      {!entered && <EntranceScreen theme={theme} lang={lang} onDone={handleFinishIntro} />}
+      {!entered && <EntranceScreen lang={lang} onDone={handleFinishIntro} />}
 
       {/* Top Glass Navigation */}
       <Navbar
@@ -377,10 +332,8 @@ export function App() {
         currentRoute={route}
         soundEnabled={soundEnabled}
         lang={lang}
-        theme={theme}
         onToggleSound={handleToggleSound}
         onToggleLang={handleToggleLang}
-        onToggleTheme={handleToggleTheme}
         onNavigateSection={handleNavigateSection}
       />
 
@@ -395,7 +348,7 @@ export function App() {
         />
       )}
 
-      {/* Active Theme Mood Pill (bottom-center subtle indicator on home) */}
+      {/* Active Theme Mood Pill */}
       {isHome && (
         <div className="pointer-events-none fixed bottom-5 left-1/2 z-30 hidden -translate-x-1/2 sm:block">
           <div className="glass-surface-strong flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono-tech text-[10px]">
@@ -452,7 +405,7 @@ export function App() {
             onStartProject={() => handleNavigateSection('contact')}
           />
           <WorkflowSection lang={lang} />
-          <AIWorkflowSection lang={lang} theme={theme} />
+          <AIWorkflowSection lang={lang} />
           <ProgressSection lang={lang} stats={STUDIO_CONFIG.progressStats} />
           <AboutSection lang={lang} />
           <ContactSection

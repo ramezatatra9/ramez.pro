@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { isLowPowerDevice, isMobileOrTouch, prefersReducedMotion } from '../utils/performance';
-import type { LangCode, ThemeMode } from '../data/studioStore';
+import type { LangCode } from '../data/studioStore';
 import type { GemFormationMode, NameFormMode, ScrollPalette } from '../data/themeStages';
 
 interface GemItem {
@@ -84,7 +84,6 @@ export class HeroWorld {
   private smoothScroll = 0;
   private scrollVelocity = 0;
   private pulseEnergy = 0;
-  private theme: ThemeMode = 'dark';
   private lang: LangCode = 'en';
   private paused = false;
   private disposed = false;
@@ -429,27 +428,6 @@ export class HeroWorld {
     }
   }
 
-  public setThemeMode(theme: ThemeMode): void {
-    this.theme = theme;
-    if (theme === 'dark') {
-      this.ambientLight.intensity = 1.25;
-      this.keyLight.intensity = 34;
-      this.fillLight.intensity = 30;
-      this.horizonUniforms.uOpacity.value = 0.32;
-      this.particleMat.blending = THREE.AdditiveBlending;
-      this.particleUniforms.uOpacityScale.value = 0.78;
-    } else {
-      this.ambientLight.intensity = 1.65;
-      this.keyLight.intensity = 20;
-      this.fillLight.intensity = 18;
-      this.horizonUniforms.uOpacity.value = 0.22;
-      this.particleMat.blending = THREE.NormalBlending;
-      this.particleUniforms.uOpacityScale.value = 0.44;
-    }
-    this.particleMat.needsUpdate = true;
-    if (this.reducedMotion) this.renderOnce();
-  }
-
   public setPalette(palette: ScrollPalette): void {
     this.targetFogColor.set(palette.bg);
     this.targetPrimary.set(palette.primary);
@@ -634,7 +612,7 @@ export class HeroWorld {
     this.rCrystalCore.rotation.y = t * 0.35;
     this.rCrystalCore.rotation.z = Math.sin(t * 0.4) * 0.2;
     this.rCrystalMat.color.copy(this.currentSecondary);
-    this.rCrystalMat.opacity = (this.theme === 'dark' ? 0.24 : 0.3) * rVis;
+    this.rCrystalMat.opacity = 0.24 * rVis;
     this.rCrystalWireMat.color.copy(this.currentPrimary);
     this.rCrystalWireMat.opacity = 0.28 * rVis;
 

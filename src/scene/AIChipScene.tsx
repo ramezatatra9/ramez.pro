@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import type { ThemeMode } from '../data/studioStore';
 import {
   isLowPowerDevice,
   isMobileOrTouch,
@@ -8,11 +7,7 @@ import {
   prefersReducedMotion,
 } from '../utils/performance';
 
-interface AIChipSceneProps {
-  theme: ThemeMode;
-}
-
-export default function AIChipScene({ theme }: AIChipSceneProps) {
+export default function AIChipScene() {
   const hostRef = useRef<HTMLDivElement | null>(null);
   // On mobile/low-power devices, use the crisp zero-lag 3D-styled CSS/SVG AI Chip
   // instead of opening a second WebGL context alongside HeroWorld.
@@ -53,7 +48,7 @@ export default function AIChipScene({ theme }: AIChipSceneProps) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     host.appendChild(renderer.domElement);
 
-    const ambient = new THREE.AmbientLight('#c7d2fe', theme === 'dark' ? 0.95 : 1.5);
+    const ambient = new THREE.AmbientLight('#c7d2fe', 0.95);
     scene.add(ambient);
 
     const blueLight = new THREE.PointLight('#3b82f6', 18, 18);
@@ -73,7 +68,7 @@ export default function AIChipScene({ theme }: AIChipSceneProps) {
     const substrate = new THREE.Mesh(
       new THREE.BoxGeometry(2.5, 0.18, 2.5),
       new THREE.MeshPhysicalMaterial({
-        color: theme === 'dark' ? '#0b1530' : '#dbeafe',
+        color: '#0b1530',
         metalness: 0.72,
         roughness: 0.25,
         clearcoat: 0.8,
@@ -251,7 +246,7 @@ export default function AIChipScene({ theme }: AIChipSceneProps) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [theme, useLightweightFallback]);
+  }, [useLightweightFallback]);
 
   if (useLightweightFallback) {
     return (

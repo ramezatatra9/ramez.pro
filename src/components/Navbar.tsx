@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Globe, Menu, Moon, Sparkles, Sun, Volume2, VolumeX, X } from 'lucide-react';
-import type { LangCode, ThemeMode } from '../data/studioStore';
+import { Globe, Menu, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import type { LangCode } from '../data/studioStore';
 import { getCopy } from '../i18n/translations';
 
 interface NavbarProps {
@@ -8,10 +8,8 @@ interface NavbarProps {
   currentRoute: string;
   soundEnabled: boolean;
   lang: LangCode;
-  theme: ThemeMode;
   onToggleSound: () => void;
   onToggleLang: () => void;
-  onToggleTheme: () => void;
   onNavigateSection: (id: string) => void;
 }
 
@@ -20,10 +18,8 @@ export function Navbar({
   currentRoute,
   soundEnabled,
   lang,
-  theme,
   onToggleSound,
   onToggleLang,
-  onToggleTheme,
   onNavigateSection,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -99,24 +95,8 @@ export function Navbar({
           })}
         </div>
 
-        {/* Right Controls (Theme, Lang, Audio — NO Cmd+K, NO Dashboard) */}
+        {/* Right Controls (Lang & Audio) */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            data-cursor="Theme"
-            aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-500/20 bg-slate-500/10 px-2.5 py-1.5 text-xs font-semibold transition hover:border-violet-400/50"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {theme === 'dark' ? (
-              <Sun className="h-3.5 w-3.5 text-amber-300" />
-            ) : (
-              <Moon className="h-3.5 w-3.5 text-violet-600" />
-            )}
-            <span className="hidden md:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
-          </button>
 
           <button
             type="button"
