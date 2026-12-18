@@ -8,8 +8,7 @@ interface EntranceScreenProps {
 }
 
 /**
- * Effortless, distraction-free cinematic brand reveal.
- * No modal box, no blocking buttons — gently unveils the live 3D studio.
+ * Effortless, distraction-free cinematic brand reveal displaying RAMEZ.
  */
 export function EntranceScreen({ theme, onDone }: EntranceScreenProps) {
   const [fading, setFading] = useState(false);
@@ -44,18 +43,18 @@ export function EntranceScreen({ theme, onDone }: EntranceScreenProps) {
           : 'radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.12), #f3f6fc 70%)',
       }}
     >
-      <div className="flex flex-col items-center gap-4 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/35 bg-gradient-to-br from-cyan-400/15 via-blue-500/15 to-violet-500/20 shadow-[0_0_40px_rgba(34,211,238,0.22)]">
-          <span className="font-display text-3xl font-extrabold bg-gradient-to-br from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent">
-            R
+      <div className="flex flex-col items-center gap-3.5 text-center">
+        <div className="rounded-2xl border border-cyan-400/30 bg-gradient-to-br from-cyan-400/10 via-blue-500/10 to-violet-500/15 px-7 py-3.5 shadow-[0_0_40px_rgba(34,211,238,0.2)]">
+          <span className="font-display text-3xl font-extrabold tracking-[0.28em] uppercase bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent sm:text-4xl">
+            RAMEZ
           </span>
         </div>
 
-        <div className="font-display text-sm font-bold tracking-[0.36em] uppercase bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent">
-          RAMEZ PRO
+        <div className="font-mono-tech text-[11px] font-semibold tracking-[0.36em] uppercase" style={{ color: 'var(--text-muted)' }}>
+          DIGITAL STUDIO
         </div>
 
-        <div className="h-[2px] w-24 overflow-hidden rounded-full bg-slate-500/20">
+        <div className="h-[2px] w-28 overflow-hidden rounded-full bg-slate-500/20">
           <div className="h-full w-full origin-left bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 animate-pulse" />
         </div>
       </div>

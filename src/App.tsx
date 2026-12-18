@@ -304,8 +304,10 @@ export function App() {
       {/* Lightweight Non-WebGL Fallback Visual */}
       {!webglSupported && (
         <div className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
-          <div className="relative flex h-64 w-64 items-center justify-center rounded-full border border-cyan-400/25 bg-gradient-to-br from-blue-500/15 via-violet-500/15 to-cyan-400/15 animate-float-slow">
-            <span className="font-display text-8xl font-extrabold text-cyan-400/25">R</span>
+          <div className="relative flex h-64 w-64 items-center justify-center rounded-full border border-cyan-400/25 bg-gradient-to-br from-blue-500/15 via-violet-500/15 to-cyan-400/15 animate-float-slow sm:h-72 sm:w-72">
+            <span className="font-display text-4xl font-extrabold tracking-[0.25em] text-cyan-400/35">
+              RAMEZ
+            </span>
             <div className="absolute -inset-8 rounded-full border border-cyan-400/20 animate-orbit-slow" />
             <div className="absolute -inset-16 rounded-full border border-violet-400/20 animate-orbit-reverse" />
           </div>
