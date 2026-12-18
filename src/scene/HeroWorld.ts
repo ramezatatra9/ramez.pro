@@ -10,8 +10,9 @@ interface GemItem {
 }
 
 /**
- * Ramez Pro — 7-Theme Morphing 3D World with Alternating R <-> RAMEZ Centerpiece
- * and Dynamic Crystal Gem Formations.
+ * Ramez Pro — Frameless 3D Holographic R / RAMEZ Centerpiece & Crystal Gems
+ * - Zero boxy rectangular cards: floating multi-depth luminous typography
+ *   paired with faceted crystal cores, sleek energy rails, and 22 orbiting gems.
  */
 export class HeroWorld {
   private readonly scene: THREE.Scene;
@@ -24,13 +25,13 @@ export class HeroWorld {
   private readonly helixGroup = new THREE.Group();
   private readonly gems: GemItem[] = [];
 
-  private readonly rCardMat: THREE.MeshPhysicalMaterial;
-  private readonly rFaceMat: THREE.MeshBasicMaterial;
-  private readonly rRimMat: THREE.LineBasicMaterial;
+  private readonly rSliceMats: THREE.MeshBasicMaterial[] = [];
+  private readonly rCrystalCore: THREE.Mesh;
+  private readonly rCrystalMat: THREE.MeshPhysicalMaterial;
+  private readonly rCrystalWireMat: THREE.MeshBasicMaterial;
 
-  private readonly ramezCardMat: THREE.MeshPhysicalMaterial;
-  private readonly ramezFaceMat: THREE.MeshBasicMaterial;
-  private readonly ramezRimMat: THREE.LineBasicMaterial;
+  private readonly ramezSliceMats: THREE.MeshBasicMaterial[] = [];
+  private readonly ramezRailMat: THREE.MeshBasicMaterial;
 
   private readonly gemMat: THREE.MeshPhysicalMaterial;
   private readonly gemWireMat: THREE.MeshBasicMaterial;
@@ -138,93 +139,99 @@ export class HeroWorld {
     this.rimLight.position.set(0, 3.8, -3.5);
     this.scene.add(this.rimLight);
 
-    // 2A. Monogram "R" Crystal Centerpiece
-    const rTex = this.createBrandTexture('R');
-    this.textures.push(rTex);
+    // 2A. Frameless 3D "R" Floating Crystal Monogram (Zero Rectangular Card!)
+    const rFrontTex = this.createTypoTexture('R', 'front');
+    const rGlowTex = this.createTypoTexture('R', 'glow');
+    this.textures.push(rFrontTex, rGlowTex);
 
-    this.rCardMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#0f172a'),
-      metalness: 0.22,
-      roughness: 0.1,
+    // Faceted translucent diamond prism behind the floating "R"
+    this.rCrystalMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#3b82f6'),
+      metalness: 0.18,
+      roughness: 0.06,
       transparent: true,
-      opacity: 0.44,
+      opacity: 0.24,
       depthWrite: false,
       clearcoat: 1.0,
-      iridescence: 0.85,
+      iridescence: 0.92,
     });
-    this.rGroup.add(new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.9, 0.16), this.rCardMat));
+    this.rCrystalCore = new THREE.Mesh(new THREE.OctahedronGeometry(1.65, 0), this.rCrystalMat);
+    this.rCrystalCore.scale.set(0.95, 1.25, 0.55);
+    this.rCrystalCore.position.z = -0.55;
 
-    this.rFaceMat = new THREE.MeshBasicMaterial({
-      map: rTex,
+    this.rCrystalWireMat = new THREE.MeshBasicMaterial({
+      color: '#22d3ee',
+      wireframe: true,
       transparent: true,
-      opacity: 1,
-      depthWrite: false,
-      side: THREE.DoubleSide,
+      opacity: 0.26,
     });
-    const rFront = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.6), this.rFaceMat);
-    rFront.position.z = 0.095;
-    const rBack = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.6), this.rFaceMat);
-    rBack.position.z = -0.095;
-    rBack.rotation.y = Math.PI;
-    this.rGroup.add(rFront, rBack);
+    this.rCrystalCore.add(new THREE.Mesh(new THREE.OctahedronGeometry(1.72, 0), this.rCrystalWireMat));
+    this.rGroup.add(this.rCrystalCore);
 
-    this.rRimMat = new THREE.LineBasicMaterial({ color: '#22d3ee', transparent: true, opacity: 0.78 });
-    const rRimGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-1.32, -1.52, 0.1),
-      new THREE.Vector3(1.32, -1.52, 0.1),
-      new THREE.Vector3(1.32, 1.52, 0.1),
-      new THREE.Vector3(-1.32, 1.52, 0.1),
-    ]);
-    this.rGroup.add(new THREE.LineLoop(rRimGeo, this.rRimMat));
+    // 5 depth-extruded frameless typographic slices for crisp 3D volume
+    const rSlices = this.mobile ? 3 : 5;
+    const rPlaneGeo = new THREE.PlaneGeometry(2.6, 2.8);
+    for (let i = 0; i < rSlices; i++) {
+      const isFront = i === rSlices - 1;
+      const frac = i / Math.max(1, rSlices - 1);
+      const mat = new THREE.MeshBasicMaterial({
+        map: isFront ? rFrontTex : rGlowTex,
+        transparent: true,
+        opacity: isFront ? 0.98 : 0.22 + frac * 0.2,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      this.rSliceMats.push(mat);
+      const m = new THREE.Mesh(rPlaneGeo, mat);
+      m.position.z = -0.14 + frac * 0.3;
+      this.rGroup.add(m);
+    }
     this.centerpieceGroup.add(this.rGroup);
 
-    // 2B. Full Wordmark "RAMEZ" Crystal Crest (alternates cleanly with "R")
-    const ramezTex = this.createBrandTexture('RAMEZ');
-    this.textures.push(ramezTex);
+    // 2B. Frameless 3D "RAMEZ" Holographic Typography + Sleek Energy Filaments
+    const ramezFrontTex = this.createTypoTexture('RAMEZ', 'front');
+    const ramezGlowTex = this.createTypoTexture('RAMEZ', 'glow');
+    this.textures.push(ramezFrontTex, ramezGlowTex);
 
-    this.ramezCardMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#0f172a'),
-      metalness: 0.22,
-      roughness: 0.1,
+    const ramezSlices = this.mobile ? 3 : 5;
+    const ramezPlaneGeo = new THREE.PlaneGeometry(5.4, 1.8);
+    for (let i = 0; i < ramezSlices; i++) {
+      const isFront = i === ramezSlices - 1;
+      const frac = i / Math.max(1, ramezSlices - 1);
+      const mat = new THREE.MeshBasicMaterial({
+        map: isFront ? ramezFrontTex : ramezGlowTex,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      this.ramezSliceMats.push(mat);
+      const m = new THREE.Mesh(ramezPlaneGeo, mat);
+      m.position.z = -0.14 + frac * 0.3;
+      this.ramezGroup.add(m);
+    }
+
+    // Minimal floating laser horizon bars above & below RAMEZ (no box edges!)
+    this.ramezRailMat = new THREE.MeshBasicMaterial({
+      color: '#22d3ee',
       transparent: true,
       opacity: 0,
-      depthWrite: false,
-      clearcoat: 1.0,
-      iridescence: 0.85,
     });
-    this.ramezGroup.add(new THREE.Mesh(new THREE.BoxGeometry(5.1, 1.85, 0.16), this.ramezCardMat));
+    const topRail = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.018, 0.018), this.ramezRailMat);
+    topRail.position.set(0, 0.85, 0.05);
+    const botRail = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.018, 0.018), this.ramezRailMat);
+    botRail.position.set(0, -0.85, 0.05);
+    this.ramezGroup.add(topRail, botRail);
 
-    this.ramezFaceMat = new THREE.MeshBasicMaterial({
-      map: ramezTex,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    const ramezFront = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.5), this.ramezFaceMat);
-    ramezFront.position.z = 0.095;
-    const ramezBack = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.5), this.ramezFaceMat);
-    ramezBack.position.z = -0.095;
-    ramezBack.rotation.y = Math.PI;
-    this.ramezGroup.add(ramezFront, ramezBack);
-
-    this.ramezRimMat = new THREE.LineBasicMaterial({ color: '#22d3ee', transparent: true, opacity: 0 });
-    const ramezRimGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-2.62, -0.98, 0.1),
-      new THREE.Vector3(2.62, -0.98, 0.1),
-      new THREE.Vector3(2.62, 0.98, 0.1),
-      new THREE.Vector3(-2.62, 0.98, 0.1),
-    ]);
-    this.ramezGroup.add(new THREE.LineLoop(ramezRimGeo, this.ramezRimMat));
     this.centerpieceGroup.add(this.ramezGroup);
 
-    // 3. Sculptural Crystal Gems Surrounding the Name (User's Favorite Effect!)
+    // 3. Sculptural Crystal Gems Surrounding the Centerpiece
     this.gemMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color('#3b82f6'),
       metalness: 0.22,
       roughness: 0.06,
       transparent: true,
-      opacity: 0.46,
+      opacity: 0.48,
       depthWrite: false,
       clearcoat: 1.0,
       iridescence: 0.95,
@@ -233,7 +240,7 @@ export class HeroWorld {
       color: '#22d3ee',
       wireframe: true,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.5,
     });
 
     const gemCount = this.mobile ? 14 : 22;
@@ -262,7 +269,7 @@ export class HeroWorld {
     this.neuralLineMat = new THREE.LineBasicMaterial({
       color: '#818cf8',
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.32,
     });
     const curve = new THREE.CatmullRomCurve3(spiralPoints);
     this.helixGroup.add(
@@ -278,7 +285,7 @@ export class HeroWorld {
       uMouse: { value: new THREE.Vector2(0, 0) },
       uColorA: { value: new THREE.Color('#3b82f6') },
       uColorB: { value: new THREE.Color('#818cf8') },
-      uOpacity: { value: 0.34 },
+      uOpacity: { value: 0.32 },
     };
 
     const segW = this.mobile ? 26 : 52;
@@ -353,38 +360,59 @@ export class HeroWorld {
     }
   }
 
-  private createBrandTexture(text: 'R' | 'RAMEZ'): THREE.CanvasTexture {
+  /**
+   * Renders frameless, floating metallic-silver typography with soft radial halo.
+   */
+  private createTypoTexture(text: 'R' | 'RAMEZ', variant: 'front' | 'glow'): THREE.CanvasTexture {
     const isSingle = text === 'R';
     const canvas = document.createElement('canvas');
-    canvas.width = isSingle ? 512 : 1280;
-    canvas.height = isSingle ? 600 : 400;
+    canvas.width = isSingle ? 640 : 1400;
+    canvas.height = isSingle ? 680 : 480;
     const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    // Soft radial aura behind the letters (zero sharp box edges!)
+    if (variant === 'glow') {
+      const aura = ctx.createRadialGradient(cx, cy, 20, cx, cy, isSingle ? 260 : 520);
+      aura.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+      aura.addColorStop(0.5, 'rgba(139, 92, 246, 0.14)');
+      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-
-    ctx.font = '600 24px "JetBrains Mono", monospace';
-    ctx.fillStyle = 'rgba(226, 232, 240, 0.76)';
-    ctx.fillText(isSingle ? 'RAMEZ.PRO' : 'AI · DIGITAL · STUDIO', canvas.width / 2, isSingle ? 86 : 74);
-
     ctx.font = isSingle
-      ? '800 320px "Sora", "Space Grotesk", system-ui, sans-serif'
-      : '800 205px "Sora", "Space Grotesk", system-ui, sans-serif';
+      ? '800 370px "Sora", "Space Grotesk", system-ui, sans-serif'
+      : '800 220px "Sora", "Space Grotesk", system-ui, sans-serif';
 
-    const grad = ctx.createLinearGradient(0, 80, canvas.width, canvas.height - 60);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.5, '#e0f2fe');
-    grad.addColorStop(1, '#ede9fe');
+    const grad = ctx.createLinearGradient(0, cy - 150, canvas.width, cy + 150);
+    if (variant === 'front') {
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.45, '#e0f2fe');
+      grad.addColorStop(1, '#ddd6fe');
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.55)';
+      ctx.shadowBlur = 22;
+    } else {
+      grad.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
+      grad.addColorStop(0.5, 'rgba(99, 102, 241, 0.85)');
+      grad.addColorStop(1, 'rgba(192, 132, 252, 0.85)');
+      ctx.shadowColor = 'rgba(139, 92, 246, 0.65)';
+      ctx.shadowBlur = 32;
+    }
 
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
-    ctx.shadowBlur = 24;
     ctx.fillStyle = grad;
-    ctx.fillText(text, canvas.width / 2, isSingle ? 330 : 230);
+    ctx.fillText(text, cx, cy + 10);
 
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.strokeText(text, canvas.width / 2, isSingle ? 330 : 230);
+    if (variant === 'front') {
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.strokeText(text, cx, cy + 10);
+    }
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.anisotropy = 4;
@@ -407,14 +435,14 @@ export class HeroWorld {
       this.ambientLight.intensity = 1.25;
       this.keyLight.intensity = 34;
       this.fillLight.intensity = 30;
-      this.horizonUniforms.uOpacity.value = 0.34;
+      this.horizonUniforms.uOpacity.value = 0.32;
       this.particleMat.blending = THREE.AdditiveBlending;
       this.particleUniforms.uOpacityScale.value = 0.78;
     } else {
       this.ambientLight.intensity = 1.65;
       this.keyLight.intensity = 20;
       this.fillLight.intensity = 18;
-      this.horizonUniforms.uOpacity.value = 0.24;
+      this.horizonUniforms.uOpacity.value = 0.22;
       this.particleMat.blending = THREE.NormalBlending;
       this.particleUniforms.uOpacityScale.value = 0.44;
     }
@@ -534,11 +562,9 @@ export class HeroWorld {
     this.smoothScroll +=
       (this.scrollProgress - this.smoothScroll) * (this.reducedMotion ? 1 : 1 - Math.exp(-7.5 * dt));
 
-    // Smoothly morph between R (0) and RAMEZ (1)
     const targetMorph = this.targetNameForm === 'RAMEZ' ? 1 : 0;
     this.morphBlend += (targetMorph - this.morphBlend) * (this.reducedMotion ? 1 : 1 - Math.exp(-5.2 * dt));
 
-    // Smoothly interpolate 3D colors across the 7 themes
     this.currentPrimary.lerp(this.targetPrimary, colorEase);
     this.currentSecondary.lerp(this.targetSecondary, colorEase);
     this.currentTertiary.lerp(this.targetTertiary, colorEase);
@@ -593,33 +619,51 @@ export class HeroWorld {
       this.centerpieceGroup.scale.x + (targetScale - this.centerpieceGroup.scale.x) * ease,
     );
 
-    // Alternating R <-> RAMEZ morph with 3D spin & opacity crossfade
     const rVis = Math.max(0, 1 - this.morphBlend * 1.25);
     const ramezVis = Math.max(0, (this.morphBlend - 0.15) / 0.85);
     const baseTurnY = (this.lang === 'ar' ? 0.16 : -0.16) * heroFocus;
     const velTwist = Math.max(-0.5, Math.min(0.5, this.scrollVelocity * 0.025));
 
+    // Frameless "R" + rotating crystal diamond behind it
     this.rGroup.visible = rVis > 0.02;
     this.rGroup.scale.setScalar(0.65 + rVis * 0.38);
     this.rGroup.rotation.y =
       baseTurnY + this.mouseCurrent.x * 0.36 + (1 - rVis) * Math.PI * 0.65 + Math.sin(t * 0.5) * 0.08;
     this.rGroup.rotation.x = -this.mouseCurrent.y * 0.24 + velTwist * 0.4;
-    this.rFaceMat.opacity = rVis;
-    this.rCardMat.opacity = (this.theme === 'dark' ? 0.42 : 0.52) * rVis;
-    this.rCardMat.color.copy(this.currentSecondary).multiplyScalar(0.32);
-    this.rRimMat.color.copy(this.currentPrimary);
-    this.rRimMat.opacity = 0.78 * rVis;
 
+    this.rCrystalCore.rotation.y = t * 0.35;
+    this.rCrystalCore.rotation.z = Math.sin(t * 0.4) * 0.2;
+    this.rCrystalMat.color.copy(this.currentSecondary);
+    this.rCrystalMat.opacity = (this.theme === 'dark' ? 0.24 : 0.3) * rVis;
+    this.rCrystalWireMat.color.copy(this.currentPrimary);
+    this.rCrystalWireMat.opacity = 0.28 * rVis;
+
+    this.rSliceMats.forEach((mat, idx) => {
+      const isFront = idx === this.rSliceMats.length - 1;
+      const frac = idx / Math.max(1, this.rSliceMats.length - 1);
+      mat.opacity = (isFront ? 0.98 : 0.22 + frac * 0.22) * rVis;
+      if (!isFront) {
+        mat.color.copy(this.currentPrimary).lerp(new THREE.Color('#ffffff'), 0.25);
+      }
+    });
+
+    // Frameless "RAMEZ" holographic slices + sleek energy rails
     this.ramezGroup.visible = ramezVis > 0.02;
     this.ramezGroup.scale.setScalar(0.65 + ramezVis * 0.35);
     this.ramezGroup.rotation.y =
       baseTurnY + this.mouseCurrent.x * 0.32 - (1 - ramezVis) * Math.PI * 0.65 + Math.sin(t * 0.45) * 0.06;
     this.ramezGroup.rotation.x = -this.mouseCurrent.y * 0.22 + velTwist * 0.35;
-    this.ramezFaceMat.opacity = ramezVis;
-    this.ramezCardMat.opacity = (this.theme === 'dark' ? 0.4 : 0.5) * ramezVis;
-    this.ramezCardMat.color.copy(this.currentSecondary).multiplyScalar(0.32);
-    this.ramezRimMat.color.copy(this.currentPrimary);
-    this.ramezRimMat.opacity = 0.78 * ramezVis;
+
+    this.ramezRailMat.color.copy(this.currentPrimary);
+    this.ramezRailMat.opacity = 0.55 * ramezVis;
+    this.ramezSliceMats.forEach((mat, idx) => {
+      const isFront = idx === this.ramezSliceMats.length - 1;
+      const frac = idx / Math.max(1, this.ramezSliceMats.length - 1);
+      mat.opacity = (isFront ? 0.98 : 0.22 + frac * 0.22) * ramezVis;
+      if (!isFront) {
+        mat.color.copy(this.currentPrimary).lerp(new THREE.Color('#ffffff'), 0.25);
+      }
+    });
 
     // Surrounding Crystal Gems smoothly morph into each section's formation
     this.helixGroup.rotation.y = t * 0.2 + this.mouseCurrent.x * 0.28 + s * Math.PI * 1.6;
@@ -671,12 +715,7 @@ export class HeroWorld {
 
     this.textures.forEach((tex) => tex.dispose());
     this.scene.traverse((obj) => {
-      if (
-        obj instanceof THREE.Mesh ||
-        obj instanceof THREE.Points ||
-        obj instanceof THREE.Line ||
-        obj instanceof THREE.LineLoop
-      ) {
+      if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.Line) {
         obj.geometry.dispose();
         if (Array.isArray(obj.material)) {
           obj.material.forEach((m) => m.dispose());
