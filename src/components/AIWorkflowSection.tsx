@@ -113,11 +113,11 @@ export function AIWorkflowSection({ lang }: AIWorkflowSectionProps) {
                   <div className="flex h-full w-full overflow-hidden rounded-full">
                     <div
                       className="theme-gradient-btn h-full rounded-s-full transition-all duration-1000"
-                      style={{ width: visible ? '85%' : '0%' }}
+                      style={{ width: visible ? '78%' : '0%' }}
                     />
                     <div
                       className="h-full rounded-e-full bg-amber-400/90 transition-all duration-1000"
-                      style={{ width: visible ? '15%' : '0%' }}
+                      style={{ width: visible ? '22%' : '0%' }}
                     />
                   </div>
                 </div>
@@ -259,7 +259,7 @@ export function AIWorkflowSection({ lang }: AIWorkflowSectionProps) {
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-slate-500/20 bg-slate-500/5 p-3">
                     <div className="mb-1.5 font-mono-tech text-[10px] font-bold" style={{ color: 'var(--accent-cyan)' }}>
-                      AI (~85%)
+                      AI (65–85%)
                     </div>
                     <ul className="space-y-1 text-[11px]" style={{ color: 'var(--text-primary)' }}>
                       {(lang === 'ar' ? bp.aiTasksAr : bp.aiTasksEn).map((task) => (

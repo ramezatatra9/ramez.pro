@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   Check,
   Copy,
@@ -28,6 +28,7 @@ import { TiltCard } from './TiltCard';
 interface ContactSectionProps {
   lang: LangCode;
   contact: StudioContactConfig;
+  initialService?: string;
   onNotify: (msg: string) => void;
   onSuccessAudio: () => void;
   onNavigateSection: (id: string) => void;
@@ -45,6 +46,7 @@ const SERVICE_ICONS: Record<string, typeof Globe> = {
 export function ContactSection({
   lang,
   contact,
+  initialService,
   onNotify,
   onSuccessAudio,
   onNavigateSection,
@@ -57,6 +59,12 @@ export function ContactSection({
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [serviceType, setServiceType] = useState<string>(SERVICE_ITEMS[0].titleEn);
+
+  useEffect(() => {
+    if (!initialService) return;
+    const matched = SERVICE_ITEMS.find((s) => s.titleEn === initialService);
+    if (matched) setServiceType(matched.titleEn);
+  }, [initialService]);
   const [budget, setBudget] = useState('');
   const [description, setDescription] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);

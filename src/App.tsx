@@ -24,6 +24,7 @@ import { AIWorkflowSection } from './components/AIWorkflowSection';
 import { ProgressSection } from './components/ProgressSection';
 import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
+import { RamezAIChat } from './components/RamezAIChat';
 
 const ProjectDetailsPage = lazy(() =>
   import('./components/ProjectDetailsPage').then((m) => ({ default: m.ProjectDetailsPage })),
@@ -69,6 +70,7 @@ export function App() {
     primary: string;
     secondary: string;
   } | null>(null);
+  const [requestedService, setRequestedService] = useState<string | undefined>(undefined);
   const [toast, setToast] = useState<string | null>(null);
 
   const stageIndex = useMemo(() => getStageIndexForSection(activeSection), [activeSection]);
@@ -434,11 +436,23 @@ export function App() {
           <ContactSection
             lang={lang}
             contact={STUDIO_CONFIG.contact}
+            initialService={requestedService}
             onNotify={showToast}
             onSuccessAudio={() => audioRef.current?.playSuccess()}
             onNavigateSection={handleNavigateSection}
           />
         </main>
+      )}
+
+      {/* Ramez Pro AI Concierge Floating Assistant */}
+      {entered && (
+        <RamezAIChat
+          lang={lang}
+          onStartProjectWithContext={(service) => {
+            if (service) setRequestedService(service);
+            handleNavigateSection('contact');
+          }}
+        />
       )}
 
       {/* ROUTE 2: INDEPENDENT PROJECT DETAILS PAGE */}

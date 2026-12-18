@@ -86,19 +86,19 @@ export const COPY = {
       titleTop: 'BUILT WITH INTELLIGENCE.',
       titleBottom: 'GUIDED BY VISION.',
       description:
-        'We rely on artificial intelligence as a core part of our production pipeline, enabling us to transform ideas into digital products with speed and flexibility — paired with continuous human direction and rigorous review.',
-      aiShareNum: '~85%',
+        'We integrate artificial intelligence at 65%–85% of the production pipeline to transform ideas into digital products at low cost with high agility — backed by strong security, manual QA, and MIS business alignment.',
+      aiShareNum: '65–85%',
       aiShareTitle: 'AI-Assisted Production',
       aiShareDesc:
         'Code scaffolding, UI prototyping, logic generation, and rapid iteration accelerated by modern AI tools.',
-      humanShareTitle: 'Human Direction & Quality Gate',
+      humanShareTitle: 'Human Direction & Strong Security',
       humanShareDesc:
-        'Idea definition, project planning, AI prompting & orchestration, system integration, testing, and final review.',
+        'Idea definition, MIS business planning, AI prompting, system integration, strict security hardening, and full QA testing.',
       pillars: [
-        'Idea Definition & Architecture',
-        'AI Prompting & Steering',
-        'System Integration',
-        'Manual Testing & Review',
+        'Idea & MIS Business Architecture',
+        'AI Prompting & Steering (65–85%)',
+        'Strong Security & Data Protection',
+        'Manual Testing & Accessible Cost',
       ],
     },
     progress: {
@@ -111,21 +111,21 @@ export const COPY = {
     about: {
       kicker: '06 / ABOUT RAMEZ PRO',
       title: 'A NEW WAY TO CREATE DIGITAL PRODUCTS.',
-      p1: 'RAMEZ Pro is an independent digital studio striving to deliver innovative technical solutions by combining creative vision, artificial intelligence, and modern technologies.',
-      p2: 'We believe access to quality digital solutions has become more agile and inventive than ever — and that strong ideas can be turned into real, working products with the right tools, thoughtful planning, and consistent hands-on execution.',
+      p1: 'RAMEZ Pro is founded by Ramez — a 4th-year graduating MIS (Management Information Systems) student at the Arab American University in Jenin (born July 12, 2005). Combining university foundations in UML, Java, HTML, and business & commerce with multi-language coding practice, Ramez builds complete digital products powered by 65%–85% AI-assisted development.',
+      p2: 'We focus on strong security and protection, transparent collaboration, and delivering custom websites, apps, and business systems at the lowest possible cost — plus helping anyone who wants to learn how to build websites and apps together using AI.',
       transparencyTitle: 'Honest Studio Profile',
       transparencyItems: [
         {
-          label: 'Practical Experience',
-          value: 'Under 1 Year · Growing Daily',
+          label: 'Education & Background',
+          value: '4th-Year MIS Student · Arab American University (Jenin) · GPA 2.51',
         },
         {
-          label: 'Production Model',
-          value: 'Independent Studio · AI-Assisted (~85%)',
+          label: 'AI & Security Model',
+          value: '65%–85% AI-Assisted Build · Strong Security & Protection · < 1 Yr Market Exp',
         },
         {
-          label: 'Owner Responsibilities',
-          value: 'Vision, Planning, AI Direction, Integration & QA Testing',
+          label: 'What We Offer You',
+          value: 'Custom Projects at Lowest Cost + 1-on-1 AI Web & App Creation Mentoring',
         },
       ],
     },
@@ -236,19 +236,19 @@ export const COPY = {
       titleTop: 'BUILT WITH INTELLIGENCE.',
       titleBottom: 'GUIDED BY VISION.',
       description:
-        'نعتمد على الذكاء الاصطناعي كجزء أساسي من عملية الإنتاج، مما يساعدنا على تحويل الأفكار إلى منتجات رقمية بسرعة ومرونة، مع توجيه بشري ومراجعة مستمرة للنتائج.',
-      aiShareNum: '~85%',
+        'نعتمد على الذكاء الاصطناعي بنسبة تتراوح بين 65% إلى 85% في إنتاج المشاريع لتحويل الأفكار إلى منتجات رقمية بسرعة وتكلفة منخفضة، مع أمان قوي وحماية ممتازة وتوجيه ومراجعة بشرية مستمرة.',
+      aiShareNum: '65–85%',
       aiShareTitle: 'مساهمة الذكاء الاصطناعي في الإنتاج',
       aiShareDesc:
         'تسريع بناء الواجهات، كتابة الأكواد، توليد النماذج الأولية، ومعالجة التفاصيل التقنية باستخدام أحدث أدوات الذكاء الاصطناعي.',
-      humanShareTitle: 'التوجيه البشري وضمان الجودة',
+      humanShareTitle: 'التوجيه البشري والأمان القوي',
       humanShareDesc:
-        'تحديد الأفكار، تخطيط المشاريع، توجيه أدوات الذكاء الاصطناعي، إدارة التطوير، دمج الأنظمة، ومراجعة النتائج واختبارها بدقة.',
+        'تحديد الأفكار، التخطيط الإداري (MIS)، توجيه أدوات الذكاء الاصطناعي، دمج الأنظمة، وتطبيق حماية وأمان ممتازين مع الاختبار اليدوي.',
       pillars: [
-        'تحديد الفكرة والتخطيط',
-        'توجيه أدوات الذكاء الاصطناعي',
-        'دمج الأنظمة وقواعد البيانات',
-        'المراجعة والاختبار الفعلي',
+        'التخطيط الإداري وهندسة الفكرة',
+        'توجيه الذكاء الاصطناعي (65–85%)',
+        'أمان قوي وحماية ممتازة',
+        'تنفيذ بأقل التكاليف وتعليم مشترك',
       ],
     },
     progress: {
@@ -261,21 +261,21 @@ export const COPY = {
     about: {
       kicker: '06 / عنّا — ABOUT RAMEZ PRO',
       title: 'A NEW WAY TO CREATE DIGITAL PRODUCTS.',
-      p1: 'RAMEZ Pro هو استوديو رقمي مستقل يسعى إلى تقديم حلول تقنية مبتكرة من خلال الدمج بين الرؤية الإبداعية والذكاء الاصطناعي والتقنيات الحديثة.',
-      p2: 'نؤمن أن الوصول إلى الحلول الرقمية أصبح أكثر مرونة وابتكاراً، وأن الأفكار الجيدة يمكن تحويلها إلى منتجات حقيقية باستخدام الأدوات المناسبة والتخطيط الجيد والعمل المستمر.',
-      transparencyTitle: 'ملف الاستوديو بشفافية',
+      p1: 'تأسس استوديو RAMEZ Pro على يد رامز (مواليد 12-7-2005)، طالب سنة رابعة (خريج) في الجامعة العربية الأمريكية – جنين بتخصص نظم معلومات إدارية (MIS) ومعدل 2.51. يجمع بين دراسته في UML وJava وHTML ومواد البزنس والتجارة وبين خبرة عملية في لغات برمجية متنوعة، مع بناء مشاريع مدمجة بالذكاء الاصطناعي بنسبة 65% – 85%.',
+      p2: 'رغم حداثة الخبرة العملية (أقل من سنة)، نركز على الأمان القوي والحماية الممتازة، ونقدّم بناء مشاريعك الخاصة بأقل التكاليف — كما يمكنني مساعدتك وتدريبك على استخدام الذكاء الاصطناعي لبناء المواقع والتطبيقات سوياً.',
+      transparencyTitle: 'ملف رامز بشفافية كاملة',
       transparencyItems: [
         {
-          label: 'الخبرة العملية',
-          value: 'أقل من سنة — نمو وتعلّم مستمر عبر التطبيق الفعلي',
+          label: 'الدراسة والتخصص',
+          value: 'سنة رابعة (خريج) MIS · الجامعة العربية الأمريكية / جنين · المعدل 2.51',
         },
         {
-          label: 'نموذج الإنتاج',
-          value: 'استوديو مستقل يعتمد على AI-Assisted Development (~85%)',
+          label: 'الذكاء الاصطناعي والأمان',
+          value: 'دمج AI بنسبة 65% – 85% · أمان قوي وحماية ممتازة · خبرة أقل من سنة',
         },
         {
-          label: 'دور المالك والإدارة',
-          value: 'تحديد الأفكار، التخطيط، توجيه الذكاء الاصطناعي، الدمج، المراجعة والاختبار',
+          label: 'كيف أساعدك؟',
+          value: 'تنفيذ مشروعك الخاص بأقل التكاليف + تعليم بناء المواقع والتطبيقات بالـ AI سوياً',
         },
       ],
     },
